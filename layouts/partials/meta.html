@@ -9,7 +9,7 @@
     {{- $defaultDescription = "Software projects by Matt Peake, including generative art, simulations and small games." }}
   {{- end }}
   {{- $description := or .Description .Params.description $defaultDescription }}
-  {{- $title := cond .IsHome "Matt Peake | Software engineering portfolio" (printf "%s | Matt Peake" .Title) }}
+  {{- $title := cond .IsHome "Matt Peake" (printf "%s | Matt Peake" .Title) }}
   <meta name="description" content="{{ $description }}">
   <title>{{ $title }}</title>
   <link rel="canonical" href="{{ .Permalink }}">
