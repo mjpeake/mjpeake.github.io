@@ -1,8 +1,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  {{- $defaultDescription := "Matt Peake - Software Engineer portfolio with interactive projects and generative art." }}
+  {{- $defaultDescription := "Personal portfolio of Matt Peake, a software engineer, featuring interactive programming projects and generative art." }}
+  {{- if .IsHome }}
+    {{- $defaultDescription = "Matt Peake’s software engineering portfolio: interactive programming projects, generative art experiments, simulations and small games." }}
+  {{- else if eq .Section "gallery" }}
+    {{- $defaultDescription = "A gallery of generative art by Matt Peake, including FlowFields, ColourfulBoids and WavingTiles." }}
+  {{- else if eq .Section "projects" }}
+    {{- $defaultDescription = "Software projects by Matt Peake, including generative art, simulations and small games." }}
+  {{- end }}
   {{- $description := or .Description .Params.description $defaultDescription }}
-  {{- $title := cond .IsHome site.Title (printf "%s | %s" .Title site.Title) }}
+  {{- $title := cond .IsHome "Matt Peake | Software engineering portfolio" (printf "%s | Matt Peake" .Title) }}
   <meta name="description" content="{{ $description }}">
   <title>{{ $title }}</title>
   <link rel="canonical" href="{{ .Permalink }}">
