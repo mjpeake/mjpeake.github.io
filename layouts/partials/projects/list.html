@@ -1,6 +1,6 @@
 {{ range .Pages }}
 <section class="project-list" aria-labelledby="project-group-{{ .File.UniqueID }}">
-  <h1 class="project-grid-header" id="project-group-{{ .File.UniqueID }}">{{ .Title }}</h1>
+  <h2 class="project-grid-header" id="project-group-{{ .File.UniqueID }}">{{ .Title }}</h2>
   <div class="project-grid">
     {{ range .Pages }}
       {{- $href := or .Params.link .Params.github }}
@@ -18,7 +18,7 @@
 
         <div class="project-info">
           <div class="project-header">
-            <h2>{{ .Title }}</h2>
+            <h3>{{ .Title }}</h3>
           </div>
           <div class="project-description">
             {{ .Params.description }}

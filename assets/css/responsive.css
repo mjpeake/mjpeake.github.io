@@ -1,5 +1,17 @@
 /* Shared gutters align the brand, content, showcase and social links. */
-:root { --chrome-gutter: clamp(1rem, 5vw, 5rem); }
+:root {
+  --chrome-gutter: clamp(1rem, 5vw, 5rem);
+  --content-gap: 1rem;
+  --compact-gap: .25rem;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 html { height: auto; min-height: 100%; }
 body { height: auto; min-height: 100vh; min-height: 100svh; grid-template-rows: auto 1fr auto; }
 main { height: auto; min-width: 0; min-height: 0; overflow: visible; }
@@ -13,7 +25,7 @@ footer { padding-block: var(--pad-footer-x); }
   grid-template-areas: "brand links theme";
   grid-auto-flow: row;
   align-items: center;
-  gap: 1rem;
+  gap: var(--content-gap);
   height: auto;
 }
 .logo { grid-area: brand; width: auto; min-width: 0; }
@@ -28,13 +40,13 @@ footer { padding-block: var(--pad-footer-x); }
 .page-title h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); overflow-wrap: anywhere; }
 .page-icon { display: flex; align-items: center; justify-content: center; font-size: 1.75rem; }
 .project-list, .gallery { padding: 0 var(--chrome-gutter) 2rem; max-width: 1440px; width: 100%; box-sizing: border-box; margin-inline: auto; }
-.project-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1rem; }
-.project { height: auto; min-width: 0; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; padding: 1rem; }
+.project-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--content-gap); }
+.project { height: auto; min-width: 0; grid-template-columns: auto minmax(0, 1fr); gap: var(--content-gap); padding: 1rem; }
 .project-info { min-width: 0; }
-.project-header h2, .project-description { overflow-wrap: anywhere; }
-.project-description { font-size: 1rem; line-height: 1.6; }
-.gallery { column-count: 3; column-gap: 1rem; }
-.image-container { break-inside: avoid; margin-bottom: 1rem; }
+.project-header h3, .project-description { overflow-wrap: anywhere; }
+.project-description { font-size: 1rem; line-height: var(--body-leading); }
+.gallery { column-count: 3; column-gap: var(--content-gap); }
+.image-container { break-inside: avoid; margin-bottom: var(--content-gap); }
 .image-container img { height: auto; }
 .footer { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
 .icons { display: flex; flex-wrap: wrap; gap: 0; max-width: 100%; justify-content: start; margin-inline-start: 0; }
@@ -45,7 +57,7 @@ footer { padding-block: var(--pad-footer-x); }
   box-sizing: border-box;
   min-width: 44px;
   min-height: 44px;
-  font-size: 1.25rem;
+  font-size: var(--label-size);
 }
 .copyright { margin: 0 0 0 auto; min-width: 0; text-align: right; overflow-wrap: anywhere; }
 /* Only the homepage canvas is bounded to the viewport. */
@@ -53,7 +65,7 @@ body.is-home { min-height: 100dvh; grid-template-columns: minmax(0, 1fr); grid-t
 .is-home main { overflow: hidden; min-height: 0; }
 .home-showcase-frame { flex: 1; min-height: 0; }
 #home-showcase { position: absolute; }
-.home-showcase-title { max-width: calc(100% - var(--chrome-gutter) - 56px); padding-inline-start: var(--chrome-gutter); }
+.home-showcase-title { padding-inline-start: var(--chrome-gutter); }
 /* Gallery viewer remains dark so artwork has a consistent backdrop. */
 .image-fullscreen-close, .image-fullscreen-nav {
   color: #FAFAFA;
@@ -64,25 +76,25 @@ body.is-home { min-height: 100dvh; grid-template-columns: minmax(0, 1fr); grid-t
 .image-fullscreen-close:hover, .image-fullscreen-close:focus-visible,
 .image-fullscreen-nav:hover, .image-fullscreen-nav:focus-visible { color: #111111; background: #FAFAFA; border-color: #FAFAFA; }
 .image-fullscreen-meta { color: #FAFAFA; }
-.image-fullscreen-caption { font-family: var(--text-font); font-weight: 400; line-height: 1.6; }
+.image-fullscreen-caption { font-family: var(--text-font); font-weight: 400; line-height: var(--body-leading); }
 .image-fullscreen-counter { color: rgba(250, 250, 250, .7); }
 .image-fullscreen :focus-visible { outline: 3px solid #FAFAFA; outline-offset: 4px; }
 @media (max-width: 900px) { .gallery { column-count: 2; } }
 @media (max-width: 700px) {
-  .navbar { gap: .25rem; }
+  .navbar { gap: var(--compact-gap); }
   .logo a { width: 100%; }
   .logo .logo-wordmark { width: 100%; max-width: 200px; }
-  .navmenu { justify-content: center; gap: .25rem; margin-inline-start: .75rem; }
+  .navmenu { justify-content: center; gap: var(--compact-gap); margin-inline-start: .75rem; }
   .navmenu-text { font-size: 1.1rem; min-width: 44px; justify-content: center; }
   .navmenu-label { display: none; }
-  .navmenu-symbol { display: inline-block; font-size: 1.25rem; }
+  .navmenu-symbol { display: inline-block; font-size: var(--label-size); }
   .footer { gap: .5rem; }
   .copyright { max-width: 100%; font-size: .6875rem; }
   .copyright-detail { display: none; }
 }
 @media (max-width: 600px) {
   .gallery { column-count: 1; }
-  .project-header h2 { font-size: 1.1rem; }
+  .project-header h3 { font-size: 1.1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .project-grid, .gallery, .image-fullscreen-content { animation: none; }
