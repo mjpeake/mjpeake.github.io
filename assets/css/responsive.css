@@ -32,29 +32,28 @@ footer { padding-block: var(--pad-footer-x); }
 .project { height: auto; min-width: 0; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; padding: 1rem; }
 .project-info { min-width: 0; }
 .project-header h2, .project-description { overflow-wrap: anywhere; }
-.project-description { font-size: .875rem; line-height: 1.6; }
+.project-description { font-size: 1rem; line-height: 1.6; }
 .gallery { column-count: 3; column-gap: 1rem; }
 .image-container { break-inside: avoid; margin-bottom: 1rem; }
 .image-container img { height: auto; }
-.footer { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-auto-flow: row; align-items: center; gap: 1rem 2rem; }
-.icons { display: flex; flex-wrap: wrap; gap: .875rem; justify-content: start; margin-inline-start: 0; }
+.footer { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.icons { display: flex; flex-wrap: wrap; gap: 0; max-width: 100%; justify-content: start; margin-inline-start: 0; }
 .icons .icon, .icons .icon:first-child {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  flex: 0 0 1.25rem;
-  width: 1.25rem;
-  min-width: 1.25rem;
+  min-width: 44px;
   min-height: 44px;
   font-size: 1.25rem;
 }
-.copyright { margin: 0; justify-self: end; text-align: right; overflow-wrap: anywhere; }
+.copyright { margin: 0 0 0 auto; min-width: 0; text-align: right; overflow-wrap: anywhere; }
 /* Only the homepage canvas is bounded to the viewport. */
-body.is-home { height: 100vh; height: 100dvh; min-height: 32rem; }
+body.is-home { min-height: 100dvh; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(14rem, 1fr) auto; }
 .is-home main { overflow: hidden; min-height: 0; }
 .home-showcase-frame { flex: 1; min-height: 0; }
-.home-showcase-title { max-width: 100%; padding-inline-start: var(--chrome-gutter); }
+#home-showcase { position: absolute; }
+.home-showcase-title { max-width: calc(100% - var(--chrome-gutter) - 56px); padding-inline-start: var(--chrome-gutter); }
 /* Gallery viewer remains dark so artwork has a consistent backdrop. */
 .image-fullscreen-close, .image-fullscreen-nav {
   color: #FAFAFA;
@@ -78,16 +77,12 @@ body.is-home { height: 100vh; height: 100dvh; min-height: 32rem; }
   .navmenu-label { display: none; }
   .navmenu-symbol { display: inline-block; font-size: 1.25rem; }
   .footer { gap: .5rem; }
-  .icons { gap: .5rem; flex-wrap: nowrap; }
-  .copyright { max-width: 100%; white-space: nowrap; font-size: .6875rem; }
+  .copyright { max-width: 100%; font-size: .6875rem; }
   .copyright-detail { display: none; }
 }
 @media (max-width: 600px) {
   .gallery { column-count: 1; }
   .project-header h2 { font-size: 1.1rem; }
-  .project-description { font-size: .8125rem; }
-  .image-fullscreen { height: 100dvh; padding: 3.75rem 1rem 1rem; overflow-y: auto; }
-  .image-fullscreen-content { max-height: calc(100dvh - 12rem); }
 }
 @media (prefers-reduced-motion: reduce) {
   .project-grid, .gallery, .image-fullscreen-content { animation: none; }

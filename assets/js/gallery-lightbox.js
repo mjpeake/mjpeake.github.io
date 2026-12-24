@@ -32,6 +32,7 @@
   function setActiveImage(index) {
     activeIndex = (index + triggers.length) % triggers.length;
     var image = getImageData(activeIndex);
+    modalImg.parentElement.scrollTop = 0;
     modalImg.src = image.src;
     modalImg.alt = image.alt;
     caption.textContent = image.type + " - " + image.description;
@@ -87,7 +88,13 @@
       return;
     }
 
-    if (event.key === "Escape") {
+    if (event.key === "Tab") {
+      var first = event.shiftKey ? closeButton : nextButton;
+      if (document.activeElement === first) {
+        event.preventDefault();
+        (event.shiftKey ? nextButton : closeButton).focus();
+      }
+    } else if (event.key === "Escape") {
       closeModal();
     } else if (event.key === "ArrowLeft") {
       showPrevious();

@@ -94,3 +94,20 @@
 #home-showcase[data-showcase-inverted="true"] canvas {
     filter: invert(1);
 }
+
+#showcase-motion {
+    position: absolute;
+    bottom: 8px;
+    right: var(--chrome-gutter);
+    width: 44px;
+    height: 44px;
+    color: var(--accent);
+    background: var(--bgcolor);
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    cursor: pointer;
+}
+#showcase-motion:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+}

@@ -8,7 +8,7 @@ title = 'Home'
 [[script]]
   src = "/vendor/p5.js"
 [[script]]
-  src = "/vendor/colourfulboids.js"
+  src = "/vendor/colourfulboids.js?v=playback"
 [[adapter]]
   src = "js/home/showcase.js"
 +++
