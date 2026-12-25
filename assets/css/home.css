@@ -20,27 +20,19 @@
     background-color: var(--surface);
 }
 
-.showcase-actions {
+.home-showcase-title {
     position: absolute;
     left: 0;
     bottom: 0;
     z-index: 1;
-    display: flex;
-    align-items: center;
-    max-width: 100%;
-    background-color: var(--bgcolor);
     border-top: 4px solid var(--brand-secondary);
-}
-
-.home-showcase-title {
-    min-width: 0;
     box-sizing: border-box;
     display: grid;
     row-gap: 0.2rem;
     max-width: min(28rem, 100%);
     padding-block: clamp(0.65rem, 1.5vh, 1rem);
     padding-inline-start: var(--pad-y-xxl);
-    padding-inline-end: .5rem;
+    padding-inline-end: clamp(1.25rem, 4vw, 3rem);
     background-color: var(--bgcolor);
     color: var(--accent);
     text-decoration: none;
@@ -96,6 +88,10 @@
 }
 
 #home-showcase canvas {
+    /* Scale the settled frame without restarting the simulation. */
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover;
     transition: filter 0.2s ease;
 }
 
@@ -103,19 +99,11 @@
     filter: invert(1);
 }
 
-#showcase-motion {
-    flex: none;
-    width: 44px;
-    height: 44px;
-    font-size: 14px;
-    color: var(--accent);
-    background: transparent;
-    padding: 0;
-    border: 0;
-    cursor: pointer;
-}
-#showcase-motion:hover { background: var(--surface-hover); }
-#showcase-motion:focus-visible {
-    outline: 3px solid var(--focus-ring);
-    outline-offset: -3px;
+@media (prefers-reduced-motion: reduce) {
+    #home-showcase canvas, .home-showcase-title, .home-showcase-title-arrow {
+        transition: none;
+    }
+    .home-showcase-title:is(:hover, :focus-visible) .home-showcase-title-arrow {
+        transform: none;
+    }
 }

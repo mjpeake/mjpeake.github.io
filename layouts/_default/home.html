@@ -3,12 +3,9 @@
 <h1 class="sr-only">{{ site.Title }} — project showcase</h1>
 <div class="home-showcase-frame">
     <div class="home-showcase" id="home-showcase"></div>
-    <div class="showcase-actions">
-        <a class="home-showcase-title" href="{{ $showcase.url }}" aria-label="View {{ $showcase.title }} project">
-            <span class="home-showcase-title-kicker">Showcase</span>
-            <span class="home-showcase-title-name">{{ $showcase.title }} <i class="home-showcase-title-arrow fas fa-arrow-right" aria-hidden="true"></i></span>
-        </a>
-        <button type="button" id="showcase-motion" hidden><i class="fas" aria-hidden="true"></i></button>
-    </div>
+    <a class="home-showcase-title" href="{{ $showcase.url }}" aria-label="View {{ $showcase.title }} project">
+        <span class="home-showcase-title-kicker">Showcase</span>
+        <span class="home-showcase-title-name">{{ $showcase.title }} <i class="home-showcase-title-arrow fas fa-arrow-right" aria-hidden="true"></i></span>
+    </a>
 </div>
 {{- end }}
