@@ -88,7 +88,7 @@
 }
 
 #home-showcase canvas {
-    /* Scale the settled frame without restarting the simulation. */
+    /* Scale the canvas without restarting the simulation. */
     width: 100% !important;
     height: 100% !important;
     object-fit: cover;
@@ -99,8 +99,45 @@
     filter: invert(1);
 }
 
+#showcase-motion {
+    position: absolute;
+    inset-block-start: 12px;
+    inset-inline-end: 12px;
+    z-index: 2;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    font-size: 14px;
+    color: var(--accent);
+    background: var(--bgcolor);
+    opacity: 0;
+    pointer-events: none;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+}
+
+#showcase-motion[hidden] {
+    display: none;
+}
+
+.home-showcase-frame[data-motion-controls="visible"] #showcase-motion,
+#showcase-motion:focus-visible,
+#showcase-motion:hover {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+#showcase-motion:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: -3px;
+}
+
 @media (prefers-reduced-motion: reduce) {
-    #home-showcase canvas, .home-showcase-title, .home-showcase-title-arrow {
+    #home-showcase canvas, .home-showcase-title, .home-showcase-title-arrow, #showcase-motion {
         transition: none;
     }
     .home-showcase-title:is(:hover, :focus-visible) .home-showcase-title-arrow {

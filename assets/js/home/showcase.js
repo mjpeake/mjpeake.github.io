@@ -18,32 +18,58 @@ document.addEventListener("DOMContentLoaded", function () {
     var sketch = ColourfulBoids("home-showcase", color, bgColor);
     var motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     var draw = sketch.draw;
-    var start;
-    var lastFrame = 0;
+    var frame = showcase.parentElement;
+    var button = document.getElementById("showcase-motion");
+    var playing = !motion.matches;
+    var userPaused = false;
+    var firstFrame = true;
+    var hideControls;
 
-    // Resizing the original demo re-seeds the flock. Keep this still responsive
-    // through CSS instead, including after a change of orientation.
+    // Let the sketch advance at its native rate. Keep its canvas responsive
+    // through CSS without re-seeding the flock on a change of orientation.
     sketch.windowResized = undefined;
     sketch.draw = function () {
-        if (start === undefined) {
-            // Fill the ten-point trails before the first paint, even in still mode.
+        if (firstFrame && !playing) {
+            // Fill the ten-point trails before presenting a static frame.
             for (var i = 0; i < 12; i++) draw();
-            start = performance.now();
-        }
-        var progress = (performance.now() - start) / 3200;
-        if (motion.matches || progress >= 1) {
-            sketch.noLoop();
-            return;
-        }
-        // Ease the rate of simulation steps down to zero.
-        var frame = Math.floor(96 * progress * (2 - progress));
-        if (frame > lastFrame) {
+        } else if (playing) {
             draw();
-            lastFrame = frame;
         }
+        firstFrame = false;
+        if (!playing) sketch.noLoop();
     };
+
+    function updateButton() {
+        button.setAttribute("aria-label", playing ? "Pause animation" : "Play animation");
+        button.firstElementChild.className = playing ? "fas fa-pause" : "fas fa-play";
+    }
+
+    function setPlaying(value) {
+        playing = value;
+        if (playing) sketch.loop();
+        else if (!firstFrame) sketch.noLoop();
+        updateButton();
+    }
+
+    function revealControls() {
+        frame.dataset.motionControls = "visible";
+        clearTimeout(hideControls);
+        hideControls = setTimeout(function () {
+            delete frame.dataset.motionControls;
+        }, 2500);
+    }
+
+    updateButton();
+    button.hidden = false;
+    frame.addEventListener("pointermove", revealControls);
+    frame.addEventListener("pointerdown", revealControls);
+    button.addEventListener("click", function () {
+        userPaused = playing;
+        setPlaying(!playing);
+        revealControls();
+    });
     motion.addEventListener("change", function () {
-        if (motion.matches) sketch.noLoop();
+        setPlaying(!motion.matches && !userPaused);
     });
 
     syncShowcaseTheme(initialTheme);
