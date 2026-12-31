@@ -36,22 +36,18 @@ design-study query options are present.
   content-derived version queries (renderer `3151ae5f`, palette `08591275`,
   player `652113cc`, entry `0fe34a82`) to avoid stale versions.
 - **Flow Fields:** `flow-engine.js` is the compiled native project renderer
-  from [2ba2c9d](https://github.com/mjpeake/flowfields/commit/2ba2c9d9f4388b39ebc64301f7d7815c044110db)
+  from [b096f71](https://github.com/mjpeake/flowfields/commit/b096f71f5e8ebebd40fb1d82434960382d608a6f)
   on the isolated `showcase-continuous-trails` branch.
-  SHA-256: `a82c7e326502224697bf25f6bb656ad9c04d70a3e0489dce4bafdcf3fcb04eb9`.
+  SHA-256: `b4b9624c56117ae5a16c61dd227f4d2cf96a62290aa237ed3075df98699c54e8`.
   The standalone [progressive restoration](https://github.com/mjpeake/flowfields/tree/restore-progressive-drawing)
-  remains unchanged. The homepage opts into long fading strands, with staggered
-  native starting paths, variable lengths and speeds, and a gentle temporal
-  fade. Newly born paths follow a slowly evolving Perlin noise slice; living
-  strands retain their own trajectories. The denser additive treatment uses
-  64% of the first continuous motion speed, fine 1.05px strokes and four times
-  its nominal strand density, bounded to 1200 total live paths on desktop
-  and 820 on narrow screens. Fade lifetimes scale inversely with the head
-  speed so slower movement does not shorten the visible strands. A warm
-  staggered first frame and overlapping retirements maintain density.
-  Newly travelled native segments also accumulate in a transparent history
-  surface with 12-second exponential decay, preserving the exact source
-  palette without blending in a tinted background or flattening the field.
+  remains unchanged. The homepage uses conventional particle advection:
+  actual particles advance through a shared, slowly evolving native Perlin
+  field, depositing only translucent segments with 12-second exponential
+  history decay. This creates depth from overlapping traces, without a bright
+  foreground tail overlay or crossing unrelated older field slices. Fine
+  1.05px strokes have 23% opacity (18% monochrome), closely aligned palette
+  layers, 64% motion speed, and a responsive cap of 1050 particles (650 on
+  narrow screens). Native pre-roll gives a composed first frame.
   The painting continues until the
   showcase switches, rather than freezing or clearing in unison. Rendering
   is capped to 30 Hz while motion uses elapsed time. Paused and hidden scenes

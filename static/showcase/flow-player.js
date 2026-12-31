@@ -18,24 +18,25 @@ function startScene() {
   const config = next.id === "mono" ? examples.Example7() : examples.Example2();
   config.backgroundColor = next.background;
   config.color = next.colors;
-  // Native path integrator, now with staggered moving tails and a slowly
-  // changing Perlin field. Opacity and length variation expose the palette
-  // without a dense opaque accumulation or a visible whole-canvas reset.
+  // Actual particles follow a shared slowly evolving native Perlin field.
+  // Translucent travelled segments accumulate naturally; no bright moving
+  // foreground tails or whole-canvas reset.
   config.flowWidth = 1.05;
-  config.flowIntensity = next.id === "mono" ? .58 : .75;
+  config.flowIntensity = next.id === "mono" ? .18 : .23;
   config.noiseScale = .024;
   config.noiseResolution = .09;
-  config.layerStep = .36;
+  config.layerStep = .08;
   config.colorDistribution = "layered";
   config.layerCount = Math.max(0, next.colors.length - 1);
   renderer = window.FlowFields.FlowField("artwork", config, {
     paused: requestedPause,
-    continuous: "streams",
+    continuous: "advection",
     continuousSpeed: .64,
     continuousDensity: 4,
-    continuousWarmup: .45,
-    continuousTailScale: 1.28125,
-    continuousPersistence: 12
+    continuousWarmup: .65,
+    continuousPersistence: 12,
+    continuousEvolution: .035,
+    continuousTurns: 1.65
   });
   if (!renderer) throw new Error("Flow Fields could not initialise");
 }
