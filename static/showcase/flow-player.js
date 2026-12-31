@@ -7,6 +7,18 @@ let palette = channel.palette;
 let requestedPause = channel.paused;
 let renderer;
 let current;
+let announced = false;
+
+function announceWhenPrepared(instance) {
+  const announce = () => {
+    if (!announced && renderer === instance) {
+      announced = true;
+      channel.ready();
+    }
+  };
+  if (instance.ready) instance.ready.then(ready => { if (ready) announce(); });
+  else announce();
+}
 
 function startScene() {
   const next = paletteConfig("flow", palette, dark);
@@ -47,12 +59,15 @@ function startScene() {
     continuousEvolution: .035,
     continuousTurns: 1.65,
     // frame.css already paints the exact approved artwork background.
-    continuousDirectCanvas: true
+    continuousDirectCanvas: true,
+    // Integrate the same native pre-roll in short tasks; the parent only
+    // displays the iframe after the complete initial field is ready.
+    continuousAsyncWarmup: true
   });
   if (!renderer) throw new Error("Flow Fields could not initialise");
+  announceWhenPrepared(renderer);
 }
 
-startScene();
 channel.listen(message => {
   if (message.action === "play") {
     requestedPause = false;
@@ -73,4 +88,4 @@ window.addEventListener("pagehide", event => {
 window.addEventListener("pageshow", () => {
   if (!requestedPause) renderer?.resume();
 });
-channel.ready();
+startScene();

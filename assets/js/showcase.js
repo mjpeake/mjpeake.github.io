@@ -23,6 +23,8 @@
   let active = null;
   let loading = null;
   let retired = null;
+  let prepared = null;
+  let prepareTimer = null;
   let count = 0;
   let remaining = duration;
   let started = null;
@@ -58,6 +60,7 @@
     pauseButton.setAttribute("title", label);
     pauseButton.dataset.state = paused ? "paused" : "playing";
     pauseButton.innerHTML = paused ? playIcon : pauseIcon;
+    reconcilePreparation();
   }
 
   function focusBlocksRotation() {
@@ -169,12 +172,10 @@
         syncPlayback();
         schedule();
       }
-    }, 12000);
+    }, scene.engine === "flow" ? 20000 : 12000);
   }
 
-  function loadScene(engine, palette, resetClock = true) {
-    stopClock();
-    cancelLoading();
+  function createScene(engine, palette, resetClock) {
     const config = paletteConfig(engine, palette, dark);
     const project = projects[engine];
     const element = document.createElement("div");
@@ -186,22 +187,86 @@
     frame.tabIndex = -1;
     frame.draggable = false;
     element.append(frame);
-    const token = `scene-${++count}`;
-    const scene = { engine, config, element, frame, token, resetClock };
-    loading = scene;
-    layers.append(element);
+    return { engine, config, element, frame, token: `scene-${++count}`,
+      resetClock, dark, ready: false };
+  }
 
+  function startFrame(scene) {
+    const { engine, config, frame, token } = scene;
+    layers.append(scene.element);
+    // Give the native frame an initial still, then start on readiness.
+    const url = new URL(projects[engine].page, base);
+    if (engine === "tiles") url.searchParams.set("v", "065d8f0f");
+    if (engine === "flow") url.searchParams.set("v", "407ab291");
+    url.hash = new URLSearchParams({ token, dark: scene.dark ? "1" : "0", palette: config.id, paused: "1" });
+    frame.src = url.href;
+  }
+
+  function cancelPreparation() {
+    clearTimeout(prepareTimer);
+    prepareTimer = null;
+    if (prepared) {
+      clearTimeout(prepared.timeout);
+      prepared.element.remove();
+      prepared = null;
+    }
+  }
+
+  function eligibleToPrepare() {
+    return active?.engine === "boids" && !loading && canPlay() && !reducedMotion.matches;
+  }
+
+  function reconcilePreparation() {
+    if (!eligibleToPrepare()) {
+      cancelPreparation();
+      return;
+    }
+    const palette = paletteForNext("flow");
+    if (prepared) {
+      if (prepared.dark === dark && prepared.config.id === palette) return;
+      cancelPreparation();
+    }
+    if (prepareTimer !== null) return;
+    // Wait until the outgoing scene's crossfade has retired. The next Flow
+    // player prepares only one initial still, stays hidden and paused, and
+    // consumes no slideshow time until it actually becomes active.
+    prepareTimer = setTimeout(() => {
+      prepareTimer = null;
+      if (!eligibleToPrepare()) return;
+      const scene = createScene("flow", paletteForNext("flow"), true);
+      prepared = scene;
+      startFrame(scene);
+      scene.timeout = setTimeout(() => {
+        if (prepared === scene) cancelPreparation();
+      }, 20000);
+    }, 500);
+  }
+
+  function loadScene(engine, palette, resetClock = true) {
+    stopClock();
+    cancelLoading();
+    if (engine === "flow" && prepared?.dark === dark && prepared.config.id === palette) {
+      const scene = prepared;
+      prepared = null;
+      clearTimeout(scene.timeout);
+      scene.resetClock = resetClock;
+      loading = scene;
+      if (scene.ready) commit(scene);
+      else {
+        armLoadTimeout(scene);
+        syncPlayback();
+      }
+      return;
+    }
+    cancelPreparation();
+    const scene = createScene(engine, palette, resetClock);
+    loading = scene;
     if (!active) {
-      element.classList.add("active");
-      element.style.zIndex = "1";
+      scene.element.classList.add("active");
+      scene.element.style.zIndex = "1";
       label(scene);
     }
-    // Give the native frame an initial still, then start on readiness.
-    const url = new URL(project.page, base);
-    if (engine === "tiles") url.searchParams.set("v", "065d8f0f");
-    if (engine === "flow") url.searchParams.set("v", "dd46ec25");
-    url.hash = new URLSearchParams({ token, dark: dark ? "1" : "0", palette: config.id, paused: "1" });
-    frame.src = url.href;
+    startFrame(scene);
     armLoadTimeout(scene);
     syncPlayback();
   }
@@ -213,10 +278,16 @@
   }
 
   window.addEventListener("message", event => {
-    const scene = loading;
-    if (!scene || event.origin !== location.origin ||
-        event.source !== scene.frame.contentWindow || event.data?.channel !== "homepage-showcase" ||
-        event.data.token !== scene.token || event.data.action !== "ready") return;
+    if (event.origin !== location.origin || event.data?.channel !== "homepage-showcase" ||
+        event.data.action !== "ready") return;
+    const scene = [loading, prepared].find(candidate => candidate &&
+      event.source === candidate.frame.contentWindow && event.data.token === candidate.token);
+    if (!scene) return;
+    scene.ready = true;
+    if (scene === prepared) {
+      clearTimeout(scene.timeout);
+      return;
+    }
     commit(scene);
   });
 

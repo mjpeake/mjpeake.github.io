@@ -137,7 +137,7 @@ function harness(reduced = false) {
     animationFrames.clear();
     callbacks.forEach(callback => callback(now));
   }
-  return { frames, latest, params, ready, advance, document, window, media, pause, next, progress, subtitle, stage, layer };
+  return { frames, latest, params, ready, advance, document, window, media, pause, next, progress, subtitle, title, stage, layer };
 }
 
 test("60-second timer, pause remainder, manual switch and independent palette rotation", () => {
@@ -261,10 +261,18 @@ test("theme changes during loading retain the intended new scene's full 60-secon
   assert.match(h.latest().src, /boids\.html/);
   h.ready();
   const before = h.frames.length;
-  h.advance(59999);
-  assert.equal(h.frames.length, before);
+  h.advance(500);
+  assert.equal(h.frames.length, before + 1);
+  const standby = h.latest();
+  assert.match(standby.src, /flow\.html/);
+  h.ready(standby);
+  h.advance(59499);
+  assert.equal(h.title.textContent, "Colourful Boids");
+  assert.equal(h.frames.length, before + 1);
   h.advance(1);
-  assert.match(h.latest().src, /flow\.html/);
+  assert.equal(h.title.textContent, "Flow Fields");
+  assert.equal(h.frames.length, before + 1);
+  assert.equal(standby.messages.at(-1).action, "play");
 });
 
 test("rapid manual swaps retain only the current and immediately retired iframe", () => {
@@ -306,4 +314,142 @@ test("Flow theme swaps retain its player and 60-second timer across incompatible
   assert.equal(h.frames.length, count);
   h.advance(1);
   assert.match(h.latest().src, /tiles\.html/);
+});
+
+function enterBoids(h) {
+  h.ready();
+  h.next.emit("click");
+  h.ready();
+  assert.equal(h.title.textContent, "Colourful Boids");
+}
+
+test("hidden paused Flow standby promotes immediately on manual skip", () => {
+  const h = harness();
+  enterBoids(h);
+  h.advance(499);
+  assert.equal(h.frames.length, 2);
+  h.advance(1);
+  const standby = h.latest();
+  assert.equal(h.params(standby).get("paused"), "1");
+  assert.equal(h.layer.children.length, 2);
+  assert.equal(standby.parent.classList.contains("active"), false);
+  h.ready(standby);
+  assert.equal(h.title.textContent, "Colourful Boids");
+  assert.equal(standby.messages.some(message => message.action === "play"), false);
+  h.next.emit("click");
+  assert.equal(h.frames.length, 3);
+  assert.equal(h.title.textContent, "Flow Fields");
+  assert.equal(standby.messages.at(-1).action, "play");
+  assert.equal(Number(h.progress.style["--progress"]), 0);
+  h.advance(59999);
+  assert.equal(h.title.textContent, "Flow Fields");
+  h.advance(1);
+  assert.match(h.latest().src, /tiles\.html/);
+});
+
+test("a skip before Flow standby is ready promotes its existing load without a blank or duplicate", () => {
+  const h = harness();
+  enterBoids(h);
+  h.advance(500);
+  const pending = h.latest();
+  h.next.emit("click");
+  assert.equal(h.frames.length, 3);
+  assert.equal(h.title.textContent, "Colourful Boids");
+  assert.equal(pending.messages.some(message => message.action === "play"), false);
+  h.ready(pending);
+  assert.equal(h.title.textContent, "Flow Fields");
+  assert.equal(pending.messages.at(-1).action, "play");
+  assert.equal(Number(h.progress.style["--progress"]), 0);
+});
+
+test("standby cancels on pause or hidden tab; manual switch while paused still works", () => {
+  const h = harness();
+  enterBoids(h);
+  h.advance(500);
+  const stale = h.latest();
+  h.pause.emit("click");
+  assert.equal(h.layer.children.includes(stale.parent), false);
+  h.ready(stale); // late readiness from a discarded iframe must not promote it
+  assert.equal(h.title.textContent, "Colourful Boids");
+  h.advance(1000);
+  assert.equal(h.frames.length, 3);
+  h.next.emit("click");
+  const manual = h.latest();
+  assert.notEqual(manual, stale);
+  h.ready(manual);
+  assert.equal(h.title.textContent, "Flow Fields");
+  assert.equal(manual.messages.at(-1).action, "pause");
+
+  const hidden = harness();
+  enterBoids(hidden);
+  hidden.advance(500);
+  const old = hidden.latest();
+  hidden.document.hidden = true;
+  hidden.document.emit("visibilitychange");
+  assert.equal(hidden.layer.children.includes(old.parent), false);
+  hidden.advance(1000);
+  assert.equal(hidden.frames.length, 3);
+  hidden.document.hidden = false;
+  hidden.document.emit("visibilitychange");
+  hidden.advance(500);
+  assert.equal(hidden.frames.length, 4);
+});
+
+test("standby is recreated for the correct theme, never prepared in reduced motion", () => {
+  const h = harness();
+  enterBoids(h);
+  h.advance(500);
+  const old = h.latest();
+  h.ready(old);
+  h.document.emit("themechange", { detail: { theme: "dark" } });
+  assert.equal(h.layer.children.includes(old.parent), false);
+  h.advance(500);
+  const next = h.latest();
+  assert.equal(h.params(next).get("dark"), "1");
+  assert.equal(h.params(next).get("palette"), "mono");
+  h.ready(next);
+  h.next.emit("click");
+  assert.equal(h.frames.length, 4);
+  assert.equal(h.title.textContent, "Flow Fields");
+
+  const reduced = harness(true);
+  enterBoids(reduced);
+  reduced.advance(60000);
+  assert.equal(reduced.frames.length, 2);
+});
+
+test("Flow-specific preparation and active-load deadlines allow 20 seconds without changing other engines", () => {
+  const standby = harness();
+  enterBoids(standby);
+  standby.advance(500);
+  const waiting = standby.latest();
+  standby.advance(13000);
+  assert.equal(standby.layer.children.includes(waiting.parent), true);
+  assert.equal(standby.title.textContent, "Colourful Boids");
+  standby.advance(6999);
+  assert.equal(standby.layer.children.includes(waiting.parent), true);
+  standby.advance(1);
+  assert.equal(standby.layer.children.includes(waiting.parent), false);
+
+  const active = harness();
+  enterBoids(active);
+  active.next.emit("click");
+  const pending = active.latest();
+  active.advance(13000);
+  assert.equal(active.layer.children.includes(pending.parent), true);
+  assert.equal(active.title.textContent, "Colourful Boids");
+  active.advance(6999);
+  assert.equal(active.layer.children.includes(pending.parent), true);
+  active.advance(1);
+  assert.equal(active.layer.children.includes(pending.parent), false);
+  assert.equal(Number(active.progress.style["--progress"]), 0);
+  assert.equal(active.title.textContent, "Colourful Boids");
+
+  const other = harness();
+  const first = other.latest();
+  other.advance(11999);
+  assert.equal(other.layer.children.includes(first.parent), true);
+  other.advance(1);
+  assert.equal(other.layer.children.includes(first.parent), false);
+  assert.equal(other.subtitle.textContent, "Animation unavailable");
 });
