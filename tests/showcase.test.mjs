@@ -137,7 +137,7 @@ function harness(reduced = false) {
     animationFrames.clear();
     callbacks.forEach(callback => callback(now));
   }
-  return { frames, latest, params, ready, advance, document, window, media, pause, next, progress, subtitle, stage };
+  return { frames, latest, params, ready, advance, document, window, media, pause, next, progress, subtitle, stage, layer };
 }
 
 test("60-second timer, pause remainder, manual switch and independent palette rotation", () => {
@@ -265,4 +265,16 @@ test("theme changes during loading retain the intended new scene's full 60-secon
   assert.equal(h.frames.length, before);
   h.advance(1);
   assert.match(h.latest().src, /flow\.html/);
+});
+
+test("rapid manual swaps retain only the current and immediately retired iframe", () => {
+  const h = harness();
+  h.ready();
+  for (let i = 0; i < 6; i++) {
+    h.next.emit("click");
+    h.ready();
+    assert.ok(h.layer.children.length <= 2);
+  }
+  h.advance(480);
+  assert.equal(h.layer.children.length, 1);
 });

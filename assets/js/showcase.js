@@ -22,11 +22,12 @@
   let visible = true;
   let active = null;
   let loading = null;
+  let retired = null;
   let count = 0;
   let remaining = duration;
   let started = null;
   let clock = null;
-  let progressFrame = null;
+  let progressTimer = null;
   let controlsTimer = null;
   let explicitPlayFocus = null;
   const seen = new Map();
@@ -75,14 +76,16 @@
       progress.setAttribute("aria-valuenow", value);
       progress.setAttribute("aria-valuetext", `${Math.ceil(left / 1000)} seconds until next animation`);
     }
-    if (started !== null) progressFrame = requestAnimationFrame(paintProgress);
+    // A 60-second line moves less than one CSS pixel in 100ms. Do not
+    // compete with native art rendering for every display refresh.
+    if (started !== null) progressTimer = setTimeout(paintProgress, 100);
   }
 
   function stopClock() {
     if (clock !== null) clearTimeout(clock);
-    if (progressFrame !== null) cancelAnimationFrame(progressFrame);
+    if (progressTimer !== null) clearTimeout(progressTimer);
     clock = null;
-    progressFrame = null;
+    progressTimer = null;
     if (started !== null) {
       remaining = Math.max(0, remaining - (performance.now() - started));
       started = null;
@@ -119,8 +122,17 @@
     if (!scene) return;
     post(scene, "pause");
     scene.element.style.zIndex = "0";
-    // Keep its still image below the entering frame during the crossfade.
-    setTimeout(() => scene.element.remove(), 480);
+    // Retain at most one still image for the crossfade. Fast successive manual
+    // swaps must not accumulate old full-viewport canvases or iframe heaps.
+    if (retired) {
+      clearTimeout(retired.retireTimer);
+      retired.element.remove();
+    }
+    retired = scene;
+    scene.retireTimer = setTimeout(() => {
+      scene.element.remove();
+      if (retired === scene) retired = null;
+    }, 480);
   }
 
   function commit(scene) {
@@ -186,8 +198,8 @@
     }
     // Give the native frame an initial still, then start on readiness.
     const url = new URL(project.page, base);
-    if (engine === "tiles") url.searchParams.set("v", "0fe34a82");
-    if (engine === "flow") url.searchParams.set("v", "b2fcc248");
+    if (engine === "tiles") url.searchParams.set("v", "065d8f0f");
+    if (engine === "flow") url.searchParams.set("v", "78a68502");
     url.hash = new URLSearchParams({ token, dark: dark ? "1" : "0", palette: config.id, paused: "1" });
     frame.src = url.href;
     armLoadTimeout(scene);

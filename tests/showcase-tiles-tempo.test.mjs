@@ -5,12 +5,13 @@ import vm from "node:vm";
 
 const source = fs.readFileSync(new URL("../static/showcase/tiles-engine.js", import.meta.url), "utf8");
 
-function nativeFrames(timestamps, width = 320, height = 640, density = 65) {
+function nativeFrames(timestamps, width = 320, height = 640, density = 65, renderer = source) {
   let seed = 8675309;
   const math = Object.create(Math);
   math.random = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
   const queue = [];
   let operations = [];
+  let assignments = 0;
   class Canvas {
     constructor() {
       this.id = "artwork";
@@ -18,7 +19,9 @@ function nativeFrames(timestamps, width = 320, height = 640, density = 65) {
       this.offsetHeight = this.height = height;
       this.ctx = {
         canvas: this,
-        fillStyle: null,
+        colour: null,
+        set fillStyle(value) { this.colour = value; assignments++; },
+        get fillStyle() { return this.colour; },
         clearRect() {},
         fillRect(...values) {
           operations.push([this.fillStyle, ...values.map(value => Math.round(value * 1e7) / 1e7)]);
@@ -34,7 +37,7 @@ function nativeFrames(timestamps, width = 320, height = 640, density = 65) {
     requestAnimationFrame: callback => queue.push(callback),
     console,
   };
-  vm.runInNewContext(source, context);
+  vm.runInNewContext(renderer, context);
   context.WavingTiles.WavingTiles("artwork", ["#1A5CAC", "#2475C4", "#3EA3E1", "#D8F5F3"], "#1A5CAC", density);
   let first;
   for (const timestamp of timestamps) {
@@ -43,7 +46,7 @@ function nativeFrames(timestamps, width = 320, height = 640, density = 65) {
     queue.shift()(timestamp);
     first ||= JSON.stringify(operations);
   }
-  return { first, last: JSON.stringify(operations) };
+  return { first, last: JSON.stringify(operations), assignments };
 }
 
 function interval(rate) {
@@ -63,4 +66,25 @@ test("a forced paused redraw using the same active timestamp preserves phase", (
   const normal = interval(60);
   const pauseResize = [...normal.slice(0, 31), 500, 500, ...normal.slice(31)];
   assert.equal(nativeFrames(normal).last, nativeFrames(pauseResize).last);
+});
+
+test("cached native noise and skipped redundant fill assignments retain exact draw operations", () => {
+  // Build the unoptimised reference from the same vendored native source, not
+  // a second approximation of its algorithm. Revert only these two changes.
+  const begin = source.indexOf("// Homepage grid repeatedly evaluates");
+  const end = source.indexOf("\\n\\nlet perlin", begin);
+  assert.ok(begin >= 0 && end > begin);
+  const uncached = source.slice(0, begin) +
+    "const scaled_cosine = (i) => 0.5 * (1.0 - Math.cos(i * Math.PI))" +
+    source.slice(end);
+  const reference = uncached.replace("if (colour !== undefined) ctx.fillStyle = colour;", "ctx.fillStyle = colour;")
+    .replace("nextColour === lastColour ? undefined : nextColour", "nextColour");
+  for (const [width, height] of [[393, 700], [1366, 768]]) {
+    const times = [0, 16.667, 33.333, 50];
+    const expected = nativeFrames(times, width, height, 75, reference);
+    const actual = nativeFrames(times, width, height, 75);
+    assert.equal(actual.first, expected.first);
+    assert.equal(actual.last, expected.last);
+    assert.ok(actual.assignments < expected.assignments);
+  }
 });

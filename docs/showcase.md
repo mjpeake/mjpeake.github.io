@@ -21,7 +21,7 @@ design-study query options are present.
   `4ca4ae306a5336770467e2c5f49feef0aff33c81296ededa6410aedf09b78c98`.
   It is the same approved homepage-only adaptation: native geometry/noise and
   ordered palette stops retained, clearRect on unchanged canvas sizes, direct
-  axis-aligned fillRect, cached contexts, and CSS-provided background. At the
+  axis-aligned fillRect, cached contexts, and CSS-provided background. A bounded cache memoises the exact native cosine interpolation, while consecutive identical fill styles avoid redundant canvas state updates. No native geometry, colour, density or timing changes. At the
   owner's request its original fixed timestep was tuned to **0.15 phase
   units/second of active elapsed time** (the owner-selected tempo, twice
   the original 60 Hz cadence), so higher refresh rates do not make
@@ -33,12 +33,12 @@ design-study query options are present.
   grid to 12,000 cells and at least 7 CSS pixels per tile. This preserves
   the same native shape/noise/tempo but avoids overly dense wide or short
   viewports. Renderer, palette policy, player and HTML entry point use
-  content-derived version queries (renderer `3151ae5f`, palette `08591275`,
-  player `652113cc`, entry `0fe34a82`) to avoid stale versions.
+  content-derived version queries (renderer `3027c74a`, palette `08591275`,
+  player `652113cc`, entry `065d8f0f`) to avoid stale versions.
 - **Flow Fields:** `flow-engine.js` is the compiled native project renderer
-  from [cb8d249](https://github.com/mjpeake/flowfields/commit/cb8d249a0a14c1b1228ab31a157a7adf7a4a26fd)
+  from [b9a2033](https://github.com/mjpeake/flowfields/commit/b9a20333a6dff7800061553554fb2a3accda1e24)
   on the isolated `showcase-continuous-trails` branch.
-  SHA-256: `b2fcc248f34f55a2250e11a3830a1ee8b7ca959d423faf14b6f493c41ed793c0`.
+  SHA-256: `78a6850269abfec84ffe9068fb5b49d09972e92769249574b362e1a822b2b6ee`.
   The standalone [progressive restoration](https://github.com/mjpeake/flowfields/tree/restore-progressive-drawing)
   remains unchanged. The homepage uses conventional particle advection:
   actual particles advance through a shared, slowly evolving native Perlin
@@ -50,7 +50,14 @@ design-study query options are present.
   narrow screens), with density 2.3. Multiplicative transparent history
   decay scales inversely with the reduced head velocity, preserving physical
   trail length and palette colors; about 37 seconds of batched native pre-roll
-  approaches visual equilibrium before the initial frame.
+  approaches visual equilibrium before the initial frame. The player opts into
+  `continuousDirectCanvas`, using the exact existing CSS artwork background
+  and the visible canvas as the transparent history surface. It avoids an
+  additional full-size backing canvas and per-frame clear/fill/copy, while
+  reusing particle storage on respawns. Native CPU-canvas benchmarks for the
+  same seed at 1363×768 and 393×852 produced byte-identical composited PNGs at
+  0 and 6 seconds; median draw time dropped 42–58% and 47–57% respectively
+  across two runs. These are CPU canvas measurements, not browser FPS.
   The painting continues until the
   showcase switches, rather than freezing or clearing in unison. Rendering
   is capped to 30 Hz while motion uses elapsed time. Paused and hidden scenes
@@ -81,6 +88,6 @@ node --test tests/showcase*.test.mjs
 ```
 
 This checks palette membership and exact colours, rotation order, 60-second
-timer and progress, pause/resume, reduced motion, background-tab timing,
+timer and progress, pause/resume, reduced motion, background-tab timing, rapid-switch frame retirement,
 theme restoration, same-origin readiness messages, and native Waving Tiles canvas geometry/colour equivalence across refresh rates and paused redraws. The responsive Hugo
-homepage additionally needs a browser run to verify its rendered visuals.
+homepage additionally needs a browser run to verify its rendered visuals. The progress display updates at 10 Hz against the actual elapsed-time rotation clock, and the controller retains at most one outgoing still during a swap.

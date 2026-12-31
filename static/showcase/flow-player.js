@@ -36,7 +36,9 @@ function startScene() {
     continuousWarmup: 1,
     continuousPersistence: 14.7,
     continuousEvolution: .035,
-    continuousTurns: 1.65
+    continuousTurns: 1.65,
+    // frame.css already paints the exact approved artwork background.
+    continuousDirectCanvas: true
   });
   if (!renderer) throw new Error("Flow Fields could not initialise");
 }
