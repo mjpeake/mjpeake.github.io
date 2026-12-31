@@ -187,7 +187,7 @@
     // Give the native frame an initial still, then start on readiness.
     const url = new URL(project.page, base);
     if (engine === "tiles") url.searchParams.set("v", "0fe34a82");
-    if (engine === "flow") url.searchParams.set("v", "b4b9624c");
+    if (engine === "flow") url.searchParams.set("v", "81de099f");
     url.hash = new URLSearchParams({ token, dark: dark ? "1" : "0", palette: config.id, paused: "1" });
     frame.src = url.href;
     armLoadTimeout(scene);

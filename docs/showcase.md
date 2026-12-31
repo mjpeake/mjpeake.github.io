@@ -36,9 +36,9 @@ design-study query options are present.
   content-derived version queries (renderer `3151ae5f`, palette `08591275`,
   player `652113cc`, entry `0fe34a82`) to avoid stale versions.
 - **Flow Fields:** `flow-engine.js` is the compiled native project renderer
-  from [b096f71](https://github.com/mjpeake/flowfields/commit/b096f71f5e8ebebd40fb1d82434960382d608a6f)
+  from [649713b](https://github.com/mjpeake/flowfields/commit/649713bdb0f4bb882e2e2e66f0d77c9f0fa9e6d0)
   on the isolated `showcase-continuous-trails` branch.
-  SHA-256: `b4b9624c56117ae5a16c61dd227f4d2cf96a62290aa237ed3075df98699c54e8`.
+  SHA-256: `81de099f044375a1d27ee4e3a9f2355338b33514083b63378a5f5b30676d86f1`.
   The standalone [progressive restoration](https://github.com/mjpeake/flowfields/tree/restore-progressive-drawing)
   remains unchanged. The homepage uses conventional particle advection:
   actual particles advance through a shared, slowly evolving native Perlin
@@ -46,8 +46,10 @@ design-study query options are present.
   history decay. This creates depth from overlapping traces, without a bright
   foreground tail overlay or crossing unrelated older field slices. Fine
   1.05px strokes have 23% opacity (18% monochrome), closely aligned palette
-  layers, 64% motion speed, and a responsive cap of 1050 particles (650 on
-  narrow screens). Native pre-roll gives a composed first frame.
+  layers, 64% motion speed, and a responsive cap of 720 particles (440 on narrow screens), with density
+  2.8 rather than 4. Multiplicative transparent history decay preserves
+  palette colors and balances deposition; 30 seconds of batched native
+  pre-roll approaches visual equilibrium before the initial frame.
   The painting continues until the
   showcase switches, rather than freezing or clearing in unison. Rendering
   is capped to 30 Hz while motion uses elapsed time. Paused and hidden scenes

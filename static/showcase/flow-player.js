@@ -32,8 +32,8 @@ function startScene() {
     paused: requestedPause,
     continuous: "advection",
     continuousSpeed: .64,
-    continuousDensity: 4,
-    continuousWarmup: .65,
+    continuousDensity: 2.8,
+    continuousWarmup: 1,
     continuousPersistence: 12,
     continuousEvolution: .035,
     continuousTurns: 1.65
