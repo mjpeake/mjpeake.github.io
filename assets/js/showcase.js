@@ -199,7 +199,7 @@
     // Give the native frame an initial still, then start on readiness.
     const url = new URL(project.page, base);
     if (engine === "tiles") url.searchParams.set("v", "065d8f0f");
-    if (engine === "flow") url.searchParams.set("v", "78a68502");
+    if (engine === "flow") url.searchParams.set("v", "dd46ec25");
     url.hash = new URLSearchParams({ token, dark: dark ? "1" : "0", palette: config.id, paused: "1" });
     frame.src = url.href;
     armLoadTimeout(scene);
@@ -231,17 +231,25 @@
     const ids = paletteIds(scene.engine, dark);
     const palette = ids.includes(scene.config.id) ? scene.config.id : paletteForNext(scene.engine);
     const config = paletteConfig(scene.engine, palette, dark);
-    const rebuild = loading || palette !== scene.config.id ||
+    // Flow Fields can replace its palette within its existing native player.
+    // Keep the iframe and elapsed scene time, even when the target theme uses
+    // a different palette. Tiles still needs a rebuild when its stops change.
+    const rebuild = loading || (scene.engine !== "flow" && palette !== scene.config.id) ||
       (scene.engine === "tiles" && !sameStops(config.colors, scene.config.colors));
     if (rebuild) {
       // Native tile gradients capture their ordered stops at startup. Rebuild
       // only when those stops actually change; keep the 60s timer remainder.
-      loadScene(scene.engine, palette, Boolean(loading?.resetClock) || palette !== scene.config.id);
+      loadScene(scene.engine, palette, Boolean(loading?.resetClock) ||
+        (scene.engine !== "flow" && palette !== scene.config.id));
     } else {
+      const changed = scene.config.id !== config.id || scene.config.background !== config.background ||
+        !sameStops(scene.config.colors, config.colors);
       scene.config = config;
       scene.element.style.backgroundColor = config.background;
       seen.set(key(scene.engine), config.id);
-      post(scene, "theme", { dark });
+      if (scene.engine === "flow") {
+        if (changed) post(scene, "theme", { dark, palette: config.id });
+      } else post(scene, "theme", { dark });
       label(scene);
       syncPlayback();
       schedule();

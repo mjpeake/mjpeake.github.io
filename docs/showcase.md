@@ -36,9 +36,9 @@ design-study query options are present.
   content-derived version queries (renderer `3027c74a`, palette `08591275`,
   player `652113cc`, entry `065d8f0f`) to avoid stale versions.
 - **Flow Fields:** `flow-engine.js` is the compiled native project renderer
-  from [b9a2033](https://github.com/mjpeake/flowfields/commit/b9a20333a6dff7800061553554fb2a3accda1e24)
+  from [3a671d1](https://github.com/mjpeake/flowfields/commit/3a671d188036f0864eedd07d56e3d3d257d73484)
   on the isolated `showcase-continuous-trails` branch.
-  SHA-256: `78a6850269abfec84ffe9068fb5b49d09972e92769249574b362e1a822b2b6ee`.
+  SHA-256: `dd46ec25d35d396d3fc55ae07910fd9ae9f328afed87d653bead1abd9e53e054`.
   The standalone [progressive restoration](https://github.com/mjpeake/flowfields/tree/restore-progressive-drawing)
   remains unchanged. The homepage uses conventional particle advection:
   actual particles advance through a shared, slowly evolving native Perlin
@@ -62,7 +62,14 @@ design-study query options are present.
   showcase switches, rather than freezing or clearing in unison. Rendering
   is capped to 30 Hz while motion uses elapsed time. Paused and hidden scenes
   stop; reduced motion uses a native finished still. A theme palette change
-  starts a fresh native composition, preserving playback state. The approach
+  retints direct transparent history and changes future inks in place, retaining
+  live particle positions, trail alpha and playback state without re-running
+  the 37-second pre-roll. Same-family inks require no pixel rewrite; mono
+  tint is exact, and unrelated historical colour mixtures are transferred to
+  mixtures of the new authored stops while future strokes use exact colours.
+  Desktop/mobile CPU-canvas theme latency measured 4.1/1.6ms mono, 7.8/0.54ms
+  same-family and 166/90ms unrelated, compared with seconds of native setup.
+  Every history alpha pixel was equal before/after in all six samples. The approach
   takes inspiration from [Shiffman's Perlin flow field](https://thecodingtrain.com/challenges/24-perlin-noise-flow-field),
   [Hobbs's flow-field essay](https://www.tylerxhobbs.com/words/flow-fields),
   and [Agafonkin's persistent wind trails](https://medium.com/mapbox/how-i-built-a-wind-map-with-webgl-b63022b5537f),

@@ -278,3 +278,32 @@ test("rapid manual swaps retain only the current and immediately retired iframe"
   h.advance(480);
   assert.equal(h.layer.children.length, 1);
 });
+
+test("Flow theme swaps retain its player and 60-second timer across incompatible palettes", () => {
+  const h = harness();
+  h.ready();
+  // Cycle through three light-mode Flow palettes to Rose Flare, unavailable
+  // on its dark rotation. This must not recreate the loaded renderer iframe.
+  for (let i = 0; i < 8; i++) { h.next.emit("click"); h.ready(); }
+  assert.match(h.latest().src, /flow\.html/);
+  assert.equal(h.params().get("palette"), "rose-flare");
+  h.advance(12000);
+  h.pause.emit("click");
+  const count = h.frames.length;
+  h.document.emit("themechange", { detail: { theme: "dark" } });
+  assert.equal(h.frames.length, count);
+  const theme = h.latest().messages.at(-2);
+  assert.equal(theme.action, "theme");
+  assert.equal(theme.dark, true);
+  assert.equal(theme.palette, "mono");
+  assert.equal(h.subtitle.textContent, "Monochrome");
+  assert.equal(Number(h.progress.style["--progress"]), .2);
+  assert.equal(h.pause.getAttribute("aria-label"), "Play showcase");
+  h.advance(60000);
+  assert.equal(h.frames.length, count);
+  h.pause.emit("click");
+  h.advance(47999);
+  assert.equal(h.frames.length, count);
+  h.advance(1);
+  assert.match(h.latest().src, /tiles\.html/);
+});
