@@ -66,7 +66,7 @@ const rotations = {
   }
 };
 
-export const SHOWCASE_DURATION = 40000;
+export const SHOWCASE_DURATION = 60000;
 export const engines = ["tiles", "boids", "flow"];
 export const projects = {
   boids: { name: "Colourful Boids", url: "https://mattpeake.com/colourfulboids", page: "boids.html" },

@@ -95,7 +95,7 @@ function harness(reduced = false) {
   const window = { ...eventTarget(), matchMedia: () => media };
   const source = fs.readFileSync(new URL("../assets/js/showcase.js", import.meta.url), "utf8");
   // Supply the already-imported production module in a deterministic DOM VM.
-  const testable = source.replace('await import(new URL("palettes.js", base).href)', "paletteModule");
+  const testable = source.replace('await import(new URL("palettes.js?v=2751242b", base).href)', "paletteModule");
   const context = {
     document, window, URL, URLSearchParams, paletteModule: policy, console,
     location: { origin: "https://example.test" },
@@ -135,19 +135,20 @@ function harness(reduced = false) {
   return { frames, latest, params, ready, advance, document, window, media, pause, next, progress, subtitle, stage };
 }
 
-test("40-second timer, pause remainder, manual switch and independent palette rotation", () => {
+test("60-second timer, pause remainder, manual switch and independent palette rotation", () => {
   const h = harness();
+  assert.equal(policy.SHOWCASE_DURATION, 60000);
   assert.equal(h.params().get("palette"), "riptide");
   assert.equal(h.params().get("paused"), "1");
   h.ready();
   h.advance(15000);
-  assert.equal(Number(h.progress.style["--progress"]), .375);
+  assert.equal(Number(h.progress.style["--progress"]), .25);
   h.pause.emit("click");
   h.advance(60000);
   assert.equal(h.frames.length, 1);
-  assert.equal(Number(h.progress.style["--progress"]), .375);
+  assert.equal(Number(h.progress.style["--progress"]), .25);
   h.pause.emit("click");
-  h.advance(24999);
+  h.advance(44999);
   assert.equal(h.frames.length, 1);
   h.advance(1);
   assert.equal(h.params().get("palette"), "mono");
@@ -173,7 +174,7 @@ test("theme switches only rebuild incompatible palette/tiles gradient; preserve 
   assert.equal(h.params().get("palette"), "riptide");
   assert.equal(h.params().get("dark"), "1");
   h.ready();
-  assert.equal(Number(h.progress.style["--progress"]), .3);
+  assert.equal(Number(h.progress.style["--progress"]), .2);
   assert.equal(h.pause.getAttribute("aria-label"), "Play showcase");
   h.advance(50000);
   assert.equal(h.frames.length, 2);
@@ -208,10 +209,10 @@ test("reduced motion, visibility and same-origin frame authentication", () => {
   a.document.emit("visibilitychange");
   a.advance(80000);
   assert.equal(a.frames.length, 1);
-  assert.equal(Number(a.progress.style["--progress"]), .25);
+  assert.equal(Number(a.progress.style["--progress"]), 1 / 6);
   a.document.hidden = false;
   a.document.emit("visibilitychange");
-  a.advance(30000);
+  a.advance(50000);
   assert.equal(a.params().get("palette"), "mono");
 });
 
@@ -225,10 +226,10 @@ test("keyboard focus suspends automatic rotation without blocking explicit play"
   h.stage.emit("focusin");
   h.advance(60000);
   assert.equal(h.frames.length, 1);
-  assert.equal(Number(h.progress.style["--progress"]), .25);
+  assert.equal(Number(h.progress.style["--progress"]), 1 / 6);
   h.pause.emit("click");
   h.pause.emit("click");
-  h.advance(30000);
+  h.advance(50000);
   assert.equal(h.params().get("palette"), "mono");
 });
 
@@ -241,21 +242,21 @@ test("an initial renderer hidden by a background tab does not time out", () => {
   h.document.hidden = false;
   h.document.emit("visibilitychange");
   h.ready();
-  h.advance(40000);
+  h.advance(60000);
   assert.equal(h.params().get("palette"), "mono");
 });
 
-test("theme changes during loading retain the intended new scene's full 40-second dwell", () => {
+test("theme changes during loading retain the intended new scene's full 60-second dwell", () => {
   const h = harness();
   h.ready();
-  h.advance(40000);
+  h.advance(60000);
   assert.match(h.latest().src, /boids\.html/);
   // Theme switches while the next frame is still preparing its initial still.
   h.document.emit("themechange", { detail: { theme: "dark" } });
   assert.match(h.latest().src, /boids\.html/);
   h.ready();
   const before = h.frames.length;
-  h.advance(39999);
+  h.advance(59999);
   assert.equal(h.frames.length, before);
   h.advance(1);
   assert.match(h.latest().src, /flow\.html/);

@@ -14,7 +14,7 @@
   const base = new URL(stage.dataset.showcaseBase, document.baseURI);
   const {
     SHOWCASE_DURATION: duration, engines, projects, paletteIds, nextPalette, paletteConfig, sameStops,
-  } = await import(new URL("palettes.js", base).href);
+  } = await import(new URL("palettes.js?v=2751242b", base).href);
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const root = document.documentElement;
   let dark = root.dataset.theme === "dark";
@@ -186,7 +186,8 @@
     }
     // Give the native frame an initial still, then start on readiness.
     const url = new URL(project.page, base);
-    if (engine === "tiles") url.searchParams.set("v", "df5f0e01");
+    if (engine === "tiles") url.searchParams.set("v", "ef741b5f");
+    if (engine === "flow") url.searchParams.set("v", "525b534c");
     url.hash = new URLSearchParams({ token, dark: dark ? "1" : "0", palette: config.id, paused: "1" });
     frame.src = url.href;
     armLoadTimeout(scene);
@@ -222,7 +223,7 @@
       (scene.engine === "tiles" && !sameStops(config.colors, scene.config.colors));
     if (rebuild) {
       // Native tile gradients capture their ordered stops at startup. Rebuild
-      // only when those stops actually change; keep the 40s timer remainder.
+      // only when those stops actually change; keep the 60s timer remainder.
       loadScene(scene.engine, palette, Boolean(loading?.resetClock) || palette !== scene.config.id);
     } else {
       scene.config = config;

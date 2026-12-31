@@ -3,7 +3,7 @@
 The Hugo homepage loads these three isolated, same-origin renderer frames through
 `assets/js/showcase.js`. The existing site theme controller emits the
 `themechange` event. Only one renderer plays at a time; hidden or paused
-frames stop drawing. The controller's timer runs for 40 seconds of eligible
+frames stop drawing. The controller's timer runs for 60 seconds of eligible
 visible time and uses independent palette rotations for each engine and theme. No
 design-study query options are present.
 
@@ -22,24 +22,30 @@ design-study query options are present.
   It is the same approved homepage-only adaptation: native geometry/noise and
   ordered palette stops retained, clearRect on unchanged canvas sizes, direct
   axis-aligned fillRect, cached contexts, and CSS-provided background. At the
-  owner's request its original fixed timestep was tuned to **0.10 phase
-  units/second of active elapsed time** (the owner-selected tempo, one-third
+  owner's request its original fixed timestep was tuned to **0.12 phase
+  units/second of active elapsed time** (the owner-selected tempo, 60%
   faster than the original 60 Hz cadence), so higher refresh rates do not make
   tiles move faster and pausing does not advance the phase. The native gradient
   is recreated only when changing the actual foreground stops. This allows
   dark mode to restore its full native palette without colour substitutions. The renderer and its
   HTML entry point use a version query derived from the renderer SHA-256
-  (current prefix `df5f0e01`) to avoid retaining an earlier tempo in browser
+  (current prefix `ef741b5f`) to avoid retaining an earlier tempo in browser
   caches. Update both queries whenever the renderer changes.
 - **Flow Fields:** `flow-engine.js` is the compiled native project renderer
-  from [2af1169](https://github.com/mjpeake/flowfields/commit/2af1169869226edb9b82a5aad69e29f719a28705)
+  from [2ee9fd6](https://github.com/mjpeake/flowfields/commit/2ee9fd6dc917d68c6fca6d58a952984293862865)
   on the isolated `showcase-continuous-trails` branch.
-  SHA-256: `e704988fc9bd7d515cde5dfed63078f152a8c9a9b3e53d32d139ffdb53f5aebd`.
+  SHA-256: `525b534ca70db6f8102bcdfd22b84b8cb3ef7b455e7b0017ebe891d6fe186b9d`.
   The standalone [progressive restoration](https://github.com/mjpeake/flowfields/tree/restore-progressive-drawing)
   remains unchanged. The homepage opts into long fading strands, with staggered
   native starting paths, variable lengths and speeds, and a gentle temporal
   fade. Newly born paths follow a slowly evolving Perlin noise slice; living
-  strands retain their own trajectories. The painting continues until the
+  strands retain their own trajectories. The approved denser version slows
+  head motion by 18%, uses fine 1.05px native strokes and triples nominal
+  strand density, capped at 720 growing and 240 retiring paths. Its warm
+  first frame uses staggered path ages; new paths begin while prior tails
+  naturally dissolve, maintaining density rather than fading in unison.
+  Desktop and mobile same-seed raster comparisons at 0, 3, 6 and 12 seconds
+  confirmed sustained visual density. The painting continues until the
   showcase switches, rather than freezing or clearing in unison. Rendering
   is capped to 30 Hz while motion uses elapsed time. Paused and hidden scenes
   stop; reduced motion uses a native finished still. A theme palette change
@@ -68,7 +74,7 @@ Run from the website repository root:
 node --test tests/showcase*.test.mjs
 ```
 
-This checks palette membership and exact colours, rotation order, 40-second
+This checks palette membership and exact colours, rotation order, 60-second
 timer and progress, pause/resume, reduced motion, background-tab timing,
 theme restoration, same-origin readiness messages, and native Waving Tiles canvas geometry/colour equivalence across refresh rates and paused redraws. The responsive Hugo
 homepage additionally needs a browser run to verify its rendered visuals.
