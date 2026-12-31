@@ -36,9 +36,9 @@ design-study query options are present.
   content-derived version queries (renderer `3027c74a`, palette `08591275`,
   player `652113cc`, entry `065d8f0f`) to avoid stale versions.
 - **Flow Fields:** `flow-engine.js` is the compiled native project renderer
-  from [5aa25df](https://github.com/mjpeake/flowfields/commit/5aa25dfd97de99da4784fb77fc41aed80e845139)
+  from [4ad6184](https://github.com/mjpeake/flowfields/commit/4ad61845cb3cd4896f66956dbd018e54e70f2d0e)
   on the isolated `showcase-continuous-trails` branch.
-  SHA-256: `407ab291c7ec15829399e5bd297d1cbc3109bc0deec4bbb3ce664eda137dfc7c`.
+  SHA-256: `1eb081f0591000fe62f8f4c500c8fc9470edcea1417149317523c5f952a114bb`.
   The standalone [progressive restoration](https://github.com/mjpeake/flowfields/tree/restore-progressive-drawing)
   remains unchanged. The homepage uses conventional particle advection:
   actual particles advance through a shared, slowly evolving native Perlin
@@ -57,14 +57,15 @@ design-study query options are present.
   reusing particle storage on respawns. Native CPU-canvas benchmarks for the
   same seed at 1363×768 and 393×852 produced byte-identical composited PNGs at
   0 and 6 seconds; median draw time dropped 42–58% and 47–57% respectively
-  across two runs. The exact z-axis Perlin cosine cache cuts native startup
-  CPU by 15–16% without changing seeded pixels. The host enables
+  across two runs. The native upstream Perlin implementation is unchanged.
+  The host enables
   `continuousAsyncWarmup`, preparing the same complete field in bounded tasks
   and announcing readiness only when finished. The supported source modes
   are standalone progressive drawing and opt-in conventional advection;
   unmerged experimental variants were removed. Native async initial return
-  measured 5/3ms desktop/mobile, complete readiness 4.94/1.86s, with p95
-  event-loop gaps around 20ms; both final 0/6s PNG pairs were byte-identical.
+  measured 9.2/5.1ms desktop/mobile, complete readiness 7.52/2.31s, with p95
+  event-loop gaps 23.4/29.9ms in this run; both final 0/6s PNG pairs were
+  byte-identical. The homepage prepares one paused standby before switching.
   These are CPU canvas measurements, not browser FPS.
   The painting continues until the
   showcase switches, rather than freezing or clearing in unison. Rendering
