@@ -18,12 +18,17 @@ function startScene() {
   const config = next.id === "mono" ? examples.Example7() : examples.Example2();
   config.backgroundColor = next.background;
   config.color = next.colors;
-  // Native continuous Perlin field and layered path generation remain intact.
-  // Draw over 12 seconds, leaving the rest of the 40-second scene to settle.
-  config.drawDuration = 12000;
+  // Native path integrator, now with staggered moving tails and a slowly
+  // changing Perlin field. Opacity and length variation expose the palette
+  // without a dense opaque accumulation or a visible whole-canvas reset.
+  config.flowWidth = 1.7;
+  config.flowIntensity = next.id === "mono" ? .6 : .85;
+  config.noiseScale = .024;
+  config.noiseResolution = .09;
+  config.layerStep = .36;
   config.colorDistribution = "layered";
   config.layerCount = Math.max(0, next.colors.length - 1);
-  renderer = window.FlowFields.FlowField("artwork", config, { paused: requestedPause, initialProgress: 0.06 });
+  renderer = window.FlowFields.FlowField("artwork", config, { paused: requestedPause, continuous: "streams" });
   if (!renderer) throw new Error("Flow Fields could not initialise");
 }
 

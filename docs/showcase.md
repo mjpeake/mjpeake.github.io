@@ -22,24 +22,33 @@ design-study query options are present.
   It is the same approved homepage-only adaptation: native geometry/noise and
   ordered palette stops retained, clearRect on unchanged canvas sizes, direct
   axis-aligned fillRect, cached contexts, and CSS-provided background. At the
-  owner's request its original fixed timestep was tuned to **0.05 phase
-  units/second of active elapsed time** (one-third slower than the original
-  60 Hz cadence, and two-thirds faster than the first homepage adaptation), so higher refresh rates do not make
+  owner's request its original fixed timestep was tuned to **0.075 phase
+  units/second of active elapsed time** (the original 60 Hz cadence,
+  50% faster than the previous homepage adaptation), so higher refresh rates do not make
   tiles move faster and pausing does not advance the phase. The native gradient
   is recreated only when changing the actual foreground stops. This allows
-  dark mode to restore its full native palette without colour substitutions.
+  dark mode to restore its full native palette without colour substitutions. The renderer and its
+  HTML entry point use a version query derived from the renderer SHA-256
+  (current prefix `65408a18`) to avoid retaining an earlier tempo in browser
+  caches. Update both queries whenever the renderer changes.
 - **Flow Fields:** `flow-engine.js` is the compiled native project renderer
-  from [62e9c27](https://github.com/mjpeake/flowfields/commit/62e9c27f49a83df32a4f479c4a0aa711e98baaf5)
-  on the isolated `restore-progressive-drawing` branch.
-  SHA-256: `51d3a69ceff7979f5e9d52b0402ec8b93a0040ed33bb2b079948950ecf0c5059`.
-  It reuses the original integrated Perlin vector paths rather than a mask
-  or CSS reveal; growing tips are composited onto the completed layer-order
-  paths, preserving the same-seed final raster. The showcase requests a
-  12-second draw and a small 6% native initial preview. It holds the final
-  composition until the next scene, respects pause and reduced motion, and
-  starts a new native composition when changing theme palettes. In the
-  Flow Fields source checkout, run `npm run build && npm test` for the
-  progressive timing, final fidelity, pause/visibility and lifecycle tests.
+  from [2af1169](https://github.com/mjpeake/flowfields/commit/2af1169869226edb9b82a5aad69e29f719a28705)
+  on the isolated `showcase-continuous-trails` branch.
+  SHA-256: `e704988fc9bd7d515cde5dfed63078f152a8c9a9b3e53d32d139ffdb53f5aebd`.
+  The standalone [progressive restoration](https://github.com/mjpeake/flowfields/tree/restore-progressive-drawing)
+  remains unchanged. The homepage opts into long fading strands, with staggered
+  native starting paths, variable lengths and speeds, and a gentle temporal
+  fade. Newly born paths follow a slowly evolving Perlin noise slice; living
+  strands retain their own trajectories. The painting continues until the
+  showcase switches, rather than freezing or clearing in unison. Rendering
+  is capped to 30 Hz while motion uses elapsed time. Paused and hidden scenes
+  stop; reduced motion uses a native finished still. A theme palette change
+  starts a fresh native composition, preserving playback state. The approach
+  takes inspiration from [Shiffman's Perlin flow field](https://thecodingtrain.com/challenges/24-perlin-noise-flow-field),
+  [Hobbs's flow-field essay](https://www.tylerxhobbs.com/words/flow-fields),
+  and [Agafonkin's persistent wind trails](https://medium.com/mapbox/how-i-built-a-wind-map-with-webgl-b63022b5537f),
+  without using their code. In the Flow Fields checkout run `npm run build && npm test`
+  (progressive and continuous lifecycle/timing tests).
 - The exact palette stops in `palettes.js` come from the approved Ridgeline
   [gradient catalogue](https://github.com/mjpeake/style-guides/blob/main/ui-design/gradients/README.md)
   and the original Waving Tiles presets. The selected light scheme omits the
@@ -48,8 +57,8 @@ design-study query options are present.
   neutral backgrounds and native trail inks.
 
 Native project licences accompany the renderer. The homepage-specific
-adapters do not reimplement the animation algorithms. The live project main branches and deployed demos are unchanged. Flow Fields has a
-separate restoration branch for review.
+adapters do not reimplement the animation algorithms. The live project main branches and deployed demos are unchanged. Flow Fields has
+separate progressive and continuous-motion branches for review.
 
 ## Verification
 
