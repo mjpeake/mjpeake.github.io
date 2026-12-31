@@ -36,20 +36,21 @@ design-study query options are present.
   content-derived version queries (renderer `3151ae5f`, palette `08591275`,
   player `652113cc`, entry `0fe34a82`) to avoid stale versions.
 - **Flow Fields:** `flow-engine.js` is the compiled native project renderer
-  from [649713b](https://github.com/mjpeake/flowfields/commit/649713bdb0f4bb882e2e2e66f0d77c9f0fa9e6d0)
+  from [cb8d249](https://github.com/mjpeake/flowfields/commit/cb8d249a0a14c1b1228ab31a157a7adf7a4a26fd)
   on the isolated `showcase-continuous-trails` branch.
-  SHA-256: `81de099f044375a1d27ee4e3a9f2355338b33514083b63378a5f5b30676d86f1`.
+  SHA-256: `b2fcc248f34f55a2250e11a3830a1ee8b7ca959d423faf14b6f493c41ed793c0`.
   The standalone [progressive restoration](https://github.com/mjpeake/flowfields/tree/restore-progressive-drawing)
   remains unchanged. The homepage uses conventional particle advection:
   actual particles advance through a shared, slowly evolving native Perlin
-  field, depositing only translucent segments with 12-second exponential
+  field, depositing only translucent segments with 14.7-second exponential
   history decay. This creates depth from overlapping traces, without a bright
   foreground tail overlay or crossing unrelated older field slices. Fine
   1.05px strokes have 23% opacity (18% monochrome), closely aligned palette
-  layers, 64% motion speed, and a responsive cap of 720 particles (440 on narrow screens), with density
-  2.8 rather than 4. Multiplicative transparent history decay preserves
-  palette colors and balances deposition; 30 seconds of batched native
-  pre-roll approaches visual equilibrium before the initial frame.
+  layers, 52% motion speed, and a responsive cap of 600 particles (360 on
+  narrow screens), with density 2.3. Multiplicative transparent history
+  decay scales inversely with the reduced head velocity, preserving physical
+  trail length and palette colors; about 37 seconds of batched native pre-roll
+  approaches visual equilibrium before the initial frame.
   The painting continues until the
   showcase switches, rather than freezing or clearing in unison. Rendering
   is capped to 30 Hz while motion uses elapsed time. Paused and hidden scenes

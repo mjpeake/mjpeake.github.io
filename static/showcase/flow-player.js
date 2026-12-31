@@ -31,10 +31,10 @@ function startScene() {
   renderer = window.FlowFields.FlowField("artwork", config, {
     paused: requestedPause,
     continuous: "advection",
-    continuousSpeed: .64,
-    continuousDensity: 2.8,
+    continuousSpeed: .52,
+    continuousDensity: 2.3,
     continuousWarmup: 1,
-    continuousPersistence: 12,
+    continuousPersistence: 14.7,
     continuousEvolution: .035,
     continuousTurns: 1.65
   });
