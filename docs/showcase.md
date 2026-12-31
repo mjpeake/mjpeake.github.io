@@ -22,9 +22,9 @@ design-study query options are present.
   It is the same approved homepage-only adaptation: native geometry/noise and
   ordered palette stops retained, clearRect on unchanged canvas sizes, direct
   axis-aligned fillRect, cached contexts, and CSS-provided background. At the
-  owner's request its original fixed timestep was tuned to **0.12 phase
-  units/second of active elapsed time** (the owner-selected tempo, 60%
-  faster than the original 60 Hz cadence), so higher refresh rates do not make
+  owner's request its original fixed timestep was tuned to **0.15 phase
+  units/second of active elapsed time** (the owner-selected tempo, twice
+  the original 60 Hz cadence), so higher refresh rates do not make
   tiles move faster and pausing does not advance the phase. The native gradient
   is recreated only when changing the actual foreground stops. This allows
   dark mode to restore its full native palette without colour substitutions.
@@ -33,8 +33,8 @@ design-study query options are present.
   grid to 12,000 cells and at least 7 CSS pixels per tile. This preserves
   the same native shape/noise/tempo but avoids overly dense wide or short
   viewports. Renderer, palette policy, player and HTML entry point use
-  content-derived version queries (renderer `ef741b5f`, palette `08591275`,
-  player `652113cc`, entry `474e0408`) to avoid stale versions.
+  content-derived version queries (renderer `3151ae5f`, palette `08591275`,
+  player `652113cc`, entry `0fe34a82`) to avoid stale versions.
 - **Flow Fields:** `flow-engine.js` is the compiled native project renderer
   from [2ba2c9d](https://github.com/mjpeake/flowfields/commit/2ba2c9d9f4388b39ebc64301f7d7815c044110db)
   on the isolated `showcase-continuous-trails` branch.
