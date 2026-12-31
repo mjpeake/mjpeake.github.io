@@ -22,14 +22,14 @@ design-study query options are present.
   It is the same approved homepage-only adaptation: native geometry/noise and
   ordered palette stops retained, clearRect on unchanged canvas sizes, direct
   axis-aligned fillRect, cached contexts, and CSS-provided background. At the
-  owner's request its original fixed timestep was tuned to **0.075 phase
-  units/second of active elapsed time** (the original 60 Hz cadence,
-  50% faster than the previous homepage adaptation), so higher refresh rates do not make
+  owner's request its original fixed timestep was tuned to **0.10 phase
+  units/second of active elapsed time** (the owner-selected tempo, one-third
+  faster than the original 60 Hz cadence), so higher refresh rates do not make
   tiles move faster and pausing does not advance the phase. The native gradient
   is recreated only when changing the actual foreground stops. This allows
   dark mode to restore its full native palette without colour substitutions. The renderer and its
   HTML entry point use a version query derived from the renderer SHA-256
-  (current prefix `65408a18`) to avoid retaining an earlier tempo in browser
+  (current prefix `df5f0e01`) to avoid retaining an earlier tempo in browser
   caches. Update both queries whenever the renderer changes.
 - **Flow Fields:** `flow-engine.js` is the compiled native project renderer
   from [2af1169](https://github.com/mjpeake/flowfields/commit/2af1169869226edb9b82a5aad69e29f719a28705)
