@@ -6,7 +6,7 @@ Captured from [Colourful Boids](https://github.com/mjpeake/colourfulboids/tree/c
 
 | Gallery image | Capture | Seed | Native frame | Trails aligned | Velocities aligned |
 |---|---|---:|---:|---:|---:|
-| colourfulboids-1.webp | rose-bloom | 4958 | 3542 | 100% | 100% |
+| colourfulboids-1.webp | gold-lattice | 2031 | 3850 | 100% | 100% |
 | colourfulboids-2.webp | oil-converge | 6423 | 3982 | 100% | 100% |
 | colourfulboids-3.webp | venom-current | 9498 | 2706 | 100% | 100% |
 | colourfulboids-4.webp | mono-flight | 6702 | 1584 | 100% | 100% |
