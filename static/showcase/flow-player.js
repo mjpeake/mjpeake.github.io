@@ -31,9 +31,11 @@ function startScene() {
   renderer = window.FlowFields.FlowField("artwork", config, {
     paused: requestedPause,
     continuous: "streams",
-    continuousSpeed: .82,
-    continuousDensity: 3,
-    continuousWarmup: .45
+    continuousSpeed: .64,
+    continuousDensity: 4,
+    continuousWarmup: .45,
+    continuousTailScale: 1.28125,
+    continuousPersistence: 12
   });
   if (!renderer) throw new Error("Flow Fields could not initialise");
 }

@@ -14,7 +14,7 @@
   const base = new URL(stage.dataset.showcaseBase, document.baseURI);
   const {
     SHOWCASE_DURATION: duration, engines, projects, paletteIds, nextPalette, paletteConfig, sameStops,
-  } = await import(new URL("palettes.js?v=2751242b", base).href);
+  } = await import(new URL("palettes.js?v=08591275", base).href);
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const root = document.documentElement;
   let dark = root.dataset.theme === "dark";
@@ -186,8 +186,8 @@
     }
     // Give the native frame an initial still, then start on readiness.
     const url = new URL(project.page, base);
-    if (engine === "tiles") url.searchParams.set("v", "ef741b5f");
-    if (engine === "flow") url.searchParams.set("v", "525b534c");
+    if (engine === "tiles") url.searchParams.set("v", "474e0408");
+    if (engine === "flow") url.searchParams.set("v", "a82c7e32");
     url.hash = new URLSearchParams({ token, dark: dark ? "1" : "0", palette: config.id, paused: "1" });
     frame.src = url.href;
     armLoadTimeout(scene);

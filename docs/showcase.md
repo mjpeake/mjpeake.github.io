@@ -27,25 +27,32 @@ design-study query options are present.
   faster than the original 60 Hz cadence), so higher refresh rates do not make
   tiles move faster and pausing does not advance the phase. The native gradient
   is recreated only when changing the actual foreground stops. This allows
-  dark mode to restore its full native palette without colour substitutions. The renderer and its
-  HTML entry point use a version query derived from the renderer SHA-256
-  (current prefix `ef741b5f`) to avoid retaining an earlier tempo in browser
-  caches. Update both queries whenever the renderer changes.
+  dark mode to restore its full native palette without colour substitutions.
+  The homepage requests **75 rows** (1.5× the preset density) where screen
+  dimensions permit. The integer tile-size cap limits the actual native
+  grid to 12,000 cells and at least 7 CSS pixels per tile. This preserves
+  the same native shape/noise/tempo but avoids overly dense wide or short
+  viewports. Renderer, palette policy, player and HTML entry point use
+  content-derived version queries (renderer `ef741b5f`, palette `08591275`,
+  player `652113cc`, entry `474e0408`) to avoid stale versions.
 - **Flow Fields:** `flow-engine.js` is the compiled native project renderer
-  from [2ee9fd6](https://github.com/mjpeake/flowfields/commit/2ee9fd6dc917d68c6fca6d58a952984293862865)
+  from [2ba2c9d](https://github.com/mjpeake/flowfields/commit/2ba2c9d9f4388b39ebc64301f7d7815c044110db)
   on the isolated `showcase-continuous-trails` branch.
-  SHA-256: `525b534ca70db6f8102bcdfd22b84b8cb3ef7b455e7b0017ebe891d6fe186b9d`.
+  SHA-256: `a82c7e326502224697bf25f6bb656ad9c04d70a3e0489dce4bafdcf3fcb04eb9`.
   The standalone [progressive restoration](https://github.com/mjpeake/flowfields/tree/restore-progressive-drawing)
   remains unchanged. The homepage opts into long fading strands, with staggered
   native starting paths, variable lengths and speeds, and a gentle temporal
   fade. Newly born paths follow a slowly evolving Perlin noise slice; living
-  strands retain their own trajectories. The approved denser version slows
-  head motion by 18%, uses fine 1.05px native strokes and triples nominal
-  strand density, capped at 720 growing and 240 retiring paths. Its warm
-  first frame uses staggered path ages; new paths begin while prior tails
-  naturally dissolve, maintaining density rather than fading in unison.
-  Desktop and mobile same-seed raster comparisons at 0, 3, 6 and 12 seconds
-  confirmed sustained visual density. The painting continues until the
+  strands retain their own trajectories. The denser additive treatment uses
+  64% of the first continuous motion speed, fine 1.05px strokes and four times
+  its nominal strand density, bounded to 1200 total live paths on desktop
+  and 820 on narrow screens. Fade lifetimes scale inversely with the head
+  speed so slower movement does not shorten the visible strands. A warm
+  staggered first frame and overlapping retirements maintain density.
+  Newly travelled native segments also accumulate in a transparent history
+  surface with 12-second exponential decay, preserving the exact source
+  palette without blending in a tinted background or flattening the field.
+  The painting continues until the
   showcase switches, rather than freezing or clearing in unison. Rendering
   is capped to 30 Hz while motion uses elapsed time. Paused and hidden scenes
   stop; reduced motion uses a native finished still. A theme palette change

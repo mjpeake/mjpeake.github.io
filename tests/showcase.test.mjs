@@ -25,8 +25,13 @@ test("Option B and dark restoration are exact for both native engines", () => {
   assert.equal(nextPalette("tiles", false, "riptide"), "solar-flare");
   assert.equal(nextPalette("tiles", true, "riptide"), "molten-edge");
   assert.equal(nextPalette("boids", false, "gold-edge"), "mono");
-  assert.equal(tilesDensity(50, 1440, 900), 65);
-  assert.equal(tilesDensity(50, 390, 844), 65);
+  assert.equal(tilesDensity(50, 1440, 900), 75);
+  assert.equal(tilesDensity(50, 390, 844), 75);
+  for (const [width, height] of [[1366, 768], [393, 700], [1920, 1080], [3440, 1440], [844, 320]]) {
+    const tile = Math.floor(height / tilesDensity(50, width, height));
+    assert.ok(tile >= 7);
+    assert.ok(Math.floor(width / tile) * Math.floor(height / tile) <= 12000);
+  }
   assert.deepEqual(paletteConfig("flow", "venom", false), lightBoids);
   assert.deepEqual(paletteConfig("flow", "venom", true).colors, [...new Set(darkBoids.colors)]);
 });
@@ -95,7 +100,7 @@ function harness(reduced = false) {
   const window = { ...eventTarget(), matchMedia: () => media };
   const source = fs.readFileSync(new URL("../assets/js/showcase.js", import.meta.url), "utf8");
   // Supply the already-imported production module in a deterministic DOM VM.
-  const testable = source.replace('await import(new URL("palettes.js?v=2751242b", base).href)', "paletteModule");
+  const testable = source.replace('await import(new URL("palettes.js?v=08591275", base).href)', "paletteModule");
   const context = {
     document, window, URL, URLSearchParams, paletteModule: policy, console,
     location: { origin: "https://example.test" },

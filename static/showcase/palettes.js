@@ -144,8 +144,11 @@ export function paletteConfig(engine, id, dark) {
 }
 
 export function tilesDensity(density, width, height) {
-  const cap = Math.floor(Math.sqrt(12000 * height / Math.max(1, width)));
-  return Math.max(density, Math.min(120, Math.ceil(density * 1.3), cap, Math.floor(height / 7)));
+  // The native renderer floors height / density to a whole CSS-pixel tile.
+  // Bound that actual integer grid rather than its continuous approximation.
+  const minimumTileSize = Math.max(7, Math.ceil(Math.sqrt(width * height / 12000)));
+  const cap = Math.floor(height / minimumTileSize);
+  return Math.max(1, Math.min(120, Math.ceil(density * 1.5), cap));
 }
 
 export function sameStops(a, b) {
