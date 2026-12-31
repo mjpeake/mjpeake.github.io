@@ -1,0 +1,14 @@
+<div class="home-projects">
+  {{- $showDescription := .description }}
+  {{- range .pages }}
+    {{- $destination := or .Params.link .Params.github }}
+    {{- if $destination }}
+      {{- $icon := or (.Resources.GetMatch "icon.svg") (resources.Get "images/icons/default-project.svg") }}
+      <a class="home-project" href="{{ $destination }}">
+        <span class="home-project-icon" style="--icon: url('{{ $icon.RelPermalink }}');" aria-hidden="true"></span>
+        <div><h3>{{ .Title }}</h3>{{ if $showDescription }}<p>{{ .Params.description }}</p>{{ end }}</div>
+        {{ partial "home/arrow.html" "external" }}
+      </a>
+    {{- end }}
+  {{- end }}
+</div>

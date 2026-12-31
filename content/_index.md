@@ -2,13 +2,9 @@
 title = 'Home'
 
 [showcase]
-  title = 'Colourful Boids'
-  url = 'https://mattpeake.com/colourfulboids'
+  title = 'Waving Tiles'
+  url = 'https://mattpeake.com/wavingtiles/'
 
-[[script]]
-  src = "/vendor/p5.js"
-[[script]]
-  src = "/vendor/colourfulboids.js?v=playback"
-[[adapter]]
-  src = "js/home/showcase.js"
+[gallery]
+  introduction = 'An exploration of colour, form and movement through generative art.'
 +++

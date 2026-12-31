@@ -1,5 +1,9 @@
   {{- partial "asset/js.html" "js/theme.js" }}
 
+  {{- if .IsHome }}
+    {{- partial "asset/js.html" "js/showcase.js" }}
+  {{- end }}
+
   {{- range .Params.script }}
     {{- if .type }}
       <script type="{{ .type }}" src="{{ .src }}"></script>

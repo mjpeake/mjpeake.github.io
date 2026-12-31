@@ -1,0 +1,30 @@
+<div class="home-works" id="works" aria-label="Explore Matt Peake’s work">
+  <section class="home-band">
+    <div class="home-spread">
+      <div>
+        {{ partial "home/heading.html" (dict "title" "Generative art" "label" "View projects" "url" ("projects/" | relURL)) }}
+        {{ with site.GetPage "/projects/generativeart" }}
+          {{ partial "home/projects.html" (dict "pages" .Pages "description" false) }}
+        {{ end }}
+      </div>
+      {{ partial "home/artwork.html" site.Data.home.generative_art }}
+    </div>
+  </section>
+  <section class="home-band home-gallery-band">
+    <div class="home-spread home-spread-reverse">
+      {{ partial "home/artwork.html" site.Data.home.gallery }}
+      <div>
+        {{ partial "home/heading.html" (dict "title" "Gallery" "label" "Explore gallery" "url" ("gallery/" | relURL)) }}
+        <p class="home-gallery-intro">{{ .Params.gallery.introduction }}</p>
+      </div>
+    </div>
+  </section>
+  <section class="home-band">
+    <div class="home-spread">
+      {{ partial "home/heading.html" (dict "title" "Games" "label" "View games" "url" ("projects/#games" | relURL)) }}
+      {{ with site.GetPage "/projects/games" }}
+        {{ partial "home/projects.html" (dict "pages" .Pages "description" true) }}
+      {{ end }}
+    </div>
+  </section>
+</div>

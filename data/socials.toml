@@ -1,0 +1,16 @@
+[[links]]
+  name = "Twitter"
+  url = "https://twitter.com/mjpeake"
+  icon = "fa-twitter"
+[[links]]
+  name = "LinkedIn"
+  url = "https://www.linkedin.com/in/mjpeake/"
+  icon = "fa-linkedin"
+[[links]]
+  name = "LeetCode"
+  url = "https://leetcode.com/u/mattpeake/"
+  icon = "icon-logo"
+[[links]]
+  name = "GitHub"
+  url = "https://github.com/mjpeake"
+  icon = "fa-github"

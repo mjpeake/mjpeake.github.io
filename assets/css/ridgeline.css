@@ -29,9 +29,7 @@ strong, label { font-weight: 600; }
 .navmenu-text { font-weight: 600; font-size: var(--label-size); border-bottom-width: 2px; }
 .navmenu-text:hover, .navmenu-text:focus-visible { color: var(--brand-link); border-bottom: 2px solid var(--brand-link); }
 .theme-toggle:hover { color: var(--brand-link); border-color: var(--brand-link); }
-.page-title h1, .home-showcase-title-name { font-weight: 600; }
-.home-showcase-title-kicker { letter-spacing: .12em; }
-.home-showcase-title:hover, .home-showcase-title:focus-visible { background-color: var(--accent); color: var(--button-text); }
+.page-title h1 { font-weight: 600; }
 .project { border-radius: 6px; border: 1px solid var(--bgcolor-off); padding-block: 1rem; box-sizing: border-box; }
 .project:hover { border-color: var(--brand-link); }
 .project-description { line-height: var(--body-leading); }

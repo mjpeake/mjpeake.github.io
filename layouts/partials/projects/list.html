@@ -1,5 +1,5 @@
 {{ range .Pages }}
-<section class="project-list" aria-labelledby="project-group-{{ .File.UniqueID }}">
+<section id="{{ .Title | urlize }}" class="project-list" aria-labelledby="project-group-{{ .File.UniqueID }}">
   <h2 class="project-grid-header" id="project-group-{{ .File.UniqueID }}">{{ .Title }}</h2>
   <div class="project-grid">
     {{ range .Pages }}

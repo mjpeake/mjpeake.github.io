@@ -1,12 +1,16 @@
-    <div class="footer">
-        <div class="icons">
-            <a href="https://twitter.com/mjpeake" aria-label="Twitter" class="icon fa-twitter"></a>
-            <a href="https://www.linkedin.com/in/mjpeake/" aria-label="LinkedIn" class="icon fa-linkedin"></a>
-            <a href="https://www.hackerrank.com/mattpeake" aria-label="HackerRank" class="icon fa-hackerrank"></a>
-            <a href="https://leetcode.com/u/mattpeake/" aria-label="LeetCode" class="icon icon-logo">
-                <span class="icon-logo-mark" aria-hidden="true"></span>
-            </a>
-            <a href="https://github.com/mjpeake" aria-label="GitHub" class="icon fa-github"></a>
-        </div>
-        <small class="copyright">&copy; <span id="copyright-year">{{ now.Year }}</span> <span class="copyright-name">mattpeake</span><span class="copyright-detail">. All rights reserved.</span></small>
+<div class="footer">
+  {{ if .IsHome }}
+    <nav class="home-socials" aria-label="Social links">
+      {{ range site.Data.socials.links }}<a href="{{ .url }}">{{ .name }}</a>{{ end }}
+    </nav>
+    {{ $mark := resources.Get "images/icons/logo.svg" }}
+    <small class="copyright home-signature"><span class="logo-mark footer-mark" style="--logo-url: url('{{ $mark.RelPermalink }}');" aria-hidden="true"></span><span>&copy; {{ now.Year }} mattpeake. All rights reserved.</span></small>
+  {{ else }}
+    <div class="icons">
+      {{ range site.Data.socials.links }}
+        <a href="{{ .url }}" aria-label="{{ .name }}" class="icon {{ .icon }}">{{ if eq .icon "icon-logo" }}<span class="icon-logo-mark" aria-hidden="true"></span>{{ end }}</a>
+      {{ end }}
     </div>
+    <small class="copyright">&copy; <span id="copyright-year">{{ now.Year }}</span> <span class="copyright-name">mattpeake</span><span class="copyright-detail">. All rights reserved.</span></small>
+  {{ end }}
+</div>

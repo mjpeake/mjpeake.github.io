@@ -1,0 +1,18 @@
+# The home page selects existing project/gallery artwork without duplicating project metadata.
+[[generative_art]]
+  image = "images/gallery/wavingtiles/wavingtiles-4.webp"
+  label = "Waving Tiles"
+  alt = "Waving Tiles artwork"
+[[generative_art]]
+  image = "images/gallery/flowfields/flowfields-1.webp"
+  label = "Flow Fields"
+  alt = "Flow Fields artwork"
+
+[[gallery]]
+  image = "images/gallery/colourfulboids/colourfulboids-3.webp"
+  label = "Colourful Boids"
+  alt = "Venom · Current · Colourful Boids"
+[[gallery]]
+  image = "images/gallery/flowfields/flowfields-6.webp"
+  label = "Flow Fields"
+  alt = "Flow Fields artwork"

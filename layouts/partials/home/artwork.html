@@ -1,0 +1,14 @@
+<div class="home-artwork">
+  {{- range . }}
+    {{- $item := . }}
+    {{- with resources.Get $item.image }}
+      {{- $image := .Resize "1000x webp q85" }}
+      <a href="{{ "gallery/" | relURL }}" class="home-image">
+        <div class="home-picture"><img src="{{ $image.RelPermalink }}" alt="{{ $item.alt }}" width="{{ $image.Width }}" height="{{ $image.Height }}" loading="lazy" decoding="async"></div>
+        <span>{{ $item.label }} {{ partial "home/arrow.html" "right" }}</span>
+      </a>
+    {{- else }}
+      {{- errorf "Missing homepage artwork: %s" $item.image }}
+    {{- end }}
+  {{- end }}
+</div>

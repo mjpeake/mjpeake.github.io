@@ -1,0 +1,294 @@
+// Native homepage showcase: one controller, one timer, one active scene.
+// The shared palette policy also runs inside each native renderer frame.
+(async function () {
+  const stage = document.getElementById("stage6");
+  if (!stage) return;
+  const layers = stage.querySelector(".artwork-layers");
+  const title = stage.querySelector("#work-title");
+  const subtitle = stage.querySelector("#work-series");
+  const pauseButton = stage.querySelector("#motion6");
+  const switchButton = stage.querySelector("#next8");
+  const progress = stage.querySelector(".progress9");
+  if (!layers || !title || !subtitle || !pauseButton || !switchButton || !progress) return;
+
+  const base = new URL(stage.dataset.showcaseBase, document.baseURI);
+  const {
+    SHOWCASE_DURATION: duration, engines, projects, paletteIds, nextPalette, paletteConfig, sameStops,
+  } = await import(new URL("palettes.js", base).href);
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const root = document.documentElement;
+  let dark = root.dataset.theme === "dark";
+  let paused = reducedMotion.matches;
+  let visible = true;
+  let active = null;
+  let loading = null;
+  let count = 0;
+  let remaining = duration;
+  let started = null;
+  let clock = null;
+  let progressFrame = null;
+  let controlsTimer = null;
+  let explicitPlayFocus = null;
+  const seen = new Map();
+  const key = engine => `${dark ? "dark" : "light"}:${engine}`;
+  const paletteForNext = engine => nextPalette(engine, dark, seen.get(key(engine)));
+
+  function post(scene, action, extra = {}) {
+    scene?.frame.contentWindow?.postMessage(
+      { channel: "homepage-showcase", token: scene.token, action, ...extra }, location.origin
+    );
+  }
+
+  const playIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 11 7-11 7z"/></svg>';
+  const pauseIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>';
+
+  function canPlay() {
+    return !paused && !document.hidden && visible;
+  }
+
+  function syncPlayback() {
+    const playing = canPlay();
+    // Only the committed frame runs; a loading frame draws one still for
+    // readiness. This avoids two CPU-intensive animations running at once.
+    post(active, playing ? "play" : "pause");
+    post(loading, "pause");
+    const label = paused ? "Play showcase" : "Pause showcase";
+    pauseButton.setAttribute("aria-label", label);
+    pauseButton.setAttribute("title", label);
+    pauseButton.dataset.state = paused ? "paused" : "playing";
+    pauseButton.innerHTML = paused ? playIcon : pauseIcon;
+  }
+
+  function focusBlocksRotation() {
+    const focused = document.activeElement;
+    return focused && stage.contains(focused) &&
+      focused.matches(".scene6-caption a:focus-visible, .scene6-caption button:focus-visible") &&
+      focused !== explicitPlayFocus;
+  }
+
+  function paintProgress() {
+    const left = started === null ? remaining : Math.max(0, remaining - (performance.now() - started));
+    const elapsed = duration - left;
+    progress.style.setProperty("--progress", String(Math.min(1, Math.max(0, elapsed / duration))));
+    const value = String(Math.floor(elapsed / 1000));
+    if (progress.getAttribute("aria-valuenow") !== value) {
+      progress.setAttribute("aria-valuenow", value);
+      progress.setAttribute("aria-valuetext", `${Math.ceil(left / 1000)} seconds until next animation`);
+    }
+    if (started !== null) progressFrame = requestAnimationFrame(paintProgress);
+  }
+
+  function stopClock() {
+    if (clock !== null) clearTimeout(clock);
+    if (progressFrame !== null) cancelAnimationFrame(progressFrame);
+    clock = null;
+    progressFrame = null;
+    if (started !== null) {
+      remaining = Math.max(0, remaining - (performance.now() - started));
+      started = null;
+    }
+    paintProgress();
+  }
+
+  function schedule() {
+    stopClock();
+    if (!active || loading || !canPlay() || reducedMotion.matches || focusBlocksRotation()) return;
+    started = performance.now();
+    clock = setTimeout(() => {
+      stopClock();
+      switchAnimation();
+    }, remaining);
+    paintProgress();
+  }
+
+  function label(scene) {
+    const project = projects[scene.engine];
+    title.textContent = project.name;
+    title.href = project.url;
+    subtitle.textContent = scene.config.name;
+  }
+
+  function cancelLoading() {
+    if (!loading) return;
+    clearTimeout(loading.timeout);
+    loading.element.remove();
+    loading = null;
+  }
+
+  function retire(scene) {
+    if (!scene) return;
+    post(scene, "pause");
+    scene.element.style.zIndex = "0";
+    // Keep its still image below the entering frame during the crossfade.
+    setTimeout(() => scene.element.remove(), 480);
+  }
+
+  function commit(scene) {
+    if (loading !== scene) return;
+    clearTimeout(scene.timeout);
+    const old = active;
+    loading = null;
+    active = scene;
+    seen.set(key(scene.engine), scene.config.id);
+    scene.element.classList.add("active");
+    scene.element.style.zIndex = "1";
+    scene.frame.classList.add("ready");
+    retire(old);
+    if (scene.resetClock) remaining = duration;
+    label(scene);
+    syncPlayback();
+    schedule();
+  }
+
+  function armLoadTimeout(scene) {
+    if (!scene) return;
+    clearTimeout(scene.timeout);
+    scene.timeout = null;
+    // Browser animation frames stop when hidden. Do not report a failure
+    // while the user is in another tab or has scrolled away from the hero.
+    if (!visible || document.hidden) return;
+    scene.timeout = setTimeout(() => {
+      if (loading !== scene) return;
+      cancelLoading();
+      if (!active) subtitle.textContent = "Animation unavailable";
+      else {
+        // A failed load should not spin retries at zero remaining time.
+        remaining = duration;
+        syncPlayback();
+        schedule();
+      }
+    }, 12000);
+  }
+
+  function loadScene(engine, palette, resetClock = true) {
+    stopClock();
+    cancelLoading();
+    const config = paletteConfig(engine, palette, dark);
+    const project = projects[engine];
+    const element = document.createElement("div");
+    element.className = "scene-layer";
+    element.setAttribute("aria-hidden", "true");
+    element.style.backgroundColor = config.background;
+    const frame = document.createElement("iframe");
+    frame.title = `${project.name} animation`;
+    frame.tabIndex = -1;
+    frame.draggable = false;
+    element.append(frame);
+    const token = `scene-${++count}`;
+    const scene = { engine, config, element, frame, token, resetClock };
+    loading = scene;
+    layers.append(element);
+
+    if (!active) {
+      element.classList.add("active");
+      element.style.zIndex = "1";
+      label(scene);
+    }
+    // Give the native frame an initial still, then start on readiness.
+    const url = new URL(project.page, base);
+    url.hash = new URLSearchParams({ token, dark: dark ? "1" : "0", palette: config.id, paused: "1" });
+    frame.src = url.href;
+    armLoadTimeout(scene);
+    syncPlayback();
+  }
+
+  function switchAnimation() {
+    const current = loading || active;
+    const engine = engines[(engines.indexOf(current?.engine) + 1) % engines.length];
+    loadScene(engine, paletteForNext(engine));
+  }
+
+  window.addEventListener("message", event => {
+    const scene = loading;
+    if (!scene || event.origin !== location.origin ||
+        event.source !== scene.frame.contentWindow || event.data?.channel !== "homepage-showcase" ||
+        event.data.token !== scene.token || event.data.action !== "ready") return;
+    commit(scene);
+  });
+
+  // The shared site theme controller owns storage, system preferences and the
+  // theme button. Apply new palettes only after its documented theme event.
+  document.addEventListener("themechange", event => {
+    const nextDark = event.detail.theme === "dark";
+    if (dark === nextDark) return;
+    dark = nextDark;
+    const scene = loading || active;
+    if (!scene) return;
+    const ids = paletteIds(scene.engine, dark);
+    const palette = ids.includes(scene.config.id) ? scene.config.id : paletteForNext(scene.engine);
+    const config = paletteConfig(scene.engine, palette, dark);
+    const rebuild = loading || palette !== scene.config.id ||
+      (scene.engine === "tiles" && !sameStops(config.colors, scene.config.colors));
+    if (rebuild) {
+      // Native tile gradients capture their ordered stops at startup. Rebuild
+      // only when those stops actually change; keep the 40s timer remainder.
+      loadScene(scene.engine, palette, Boolean(loading?.resetClock) || palette !== scene.config.id);
+    } else {
+      scene.config = config;
+      scene.element.style.backgroundColor = config.background;
+      seen.set(key(scene.engine), config.id);
+      post(scene, "theme", { dark });
+      label(scene);
+      syncPlayback();
+      schedule();
+    }
+  });
+
+  pauseButton.addEventListener("click", () => {
+    paused = !paused;
+    explicitPlayFocus = paused ? null : pauseButton;
+    syncPlayback();
+    schedule();
+  });
+  switchButton.addEventListener("click", switchAnimation);
+  reducedMotion.addEventListener("change", event => {
+    if (event.matches) paused = true;
+    syncPlayback();
+    schedule();
+  });
+  document.addEventListener("visibilitychange", () => {
+    armLoadTimeout(loading);
+    syncPlayback();
+    schedule();
+  });
+
+  // Interaction exposes controls without allowing selection/drag over the art.
+  for (const type of ["selectstart", "dragstart"]) {
+    stage.addEventListener(type, event => {
+      if (!event.target.closest(".scene6-caption")) event.preventDefault();
+    });
+  }
+  function revealControls() {
+    stage.classList.add("controls-visible");
+    clearTimeout(controlsTimer);
+    controlsTimer = setTimeout(() => stage.classList.remove("controls-visible"), 2500);
+  }
+  stage.addEventListener("pointermove", revealControls);
+  stage.addEventListener("pointerdown", revealControls);
+  stage.addEventListener("pointerleave", () => stage.classList.remove("controls-visible"));
+  stage.addEventListener("focusin", () => {
+    explicitPlayFocus = null;
+    schedule();
+  });
+  stage.addEventListener("focusout", () => {
+    explicitPlayFocus = null;
+    setTimeout(schedule, 0);
+  });
+
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(entries => {
+      visible = entries[0].isIntersecting;
+      armLoadTimeout(loading);
+      syncPlayback();
+      schedule();
+    }, { threshold: 0.05 }).observe(stage);
+  }
+
+  // Preserve the approved Riptide opening, then Boids and Flow Fields. Each
+  // engine independently advances through its chosen light/dark palette set.
+  loadScene("tiles", "riptide");
+})().catch(error => {
+  console.error("Could not initialise the homepage showcase", error);
+  const subtitle = document.querySelector("#work-series");
+  if (subtitle) subtitle.textContent = "Animation unavailable";
+});
