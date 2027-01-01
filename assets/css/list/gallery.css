@@ -4,12 +4,12 @@
     padding: 0;
     margin: 0;
     column-count: 4;
-    column-gap: 8px;
+    column-gap: 12px;
     overflow: visible;
 }
-.image-container {
+.inner-content .image-container {
     break-inside: avoid;
-    margin-bottom: 8px;
+    margin-bottom: 12px;
 }
 .image-container button {
     display: block;
@@ -35,8 +35,8 @@
     .inner-content .gallery { column-count: 3; }
 }
 @media (max-width: 700px) {
-    .inner-content .gallery { column-count: 2; column-gap: 6px; }
-    .image-container { margin-bottom: 6px; }
+    .inner-content .gallery { column-count: 2; column-gap: 8px; }
+    .inner-content .image-container { margin-bottom: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
     .image-container img { transition: none; transform: none !important; }

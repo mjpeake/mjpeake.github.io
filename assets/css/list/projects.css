@@ -1,6 +1,6 @@
 .project-collections {
     display: grid;
-    gap: clamp(28px, 3vw, 44px);
+    gap: 40px;
 }
 .project-collections .project-list {
     width: 100%;
@@ -9,7 +9,7 @@
     padding: 0;
 }
 .project-list h2 {
-    margin: 0 0 14px;
+    margin: 0 0 16px;
     font: 600 clamp(1.45rem, 2.3vw, 2rem)/1.15 var(--main-font);
     letter-spacing: -.02em;
 }
@@ -23,7 +23,7 @@
     align-items: center;
     gap: 12px 18px;
     min-height: 76px;
-    padding: 14px 9px;
+    padding: 14px 0;
     border-bottom: 1px solid var(--home-rule);
     box-sizing: border-box;
 }
@@ -85,11 +85,10 @@
     -webkit-text-stroke: .25px currentColor;
 }
 @media (max-width: 700px) {
+    .project-collections { gap: 30px; }
     .project-row {
         grid-template-columns: 36px minmax(0, 1fr);
         gap: 8px 12px;
-        padding: 14px 4px;
-        min-height: 0;
     }
     .project-icon { width: 32px; height: 32px; align-self: start; }
     .project-actions { grid-column: 2; justify-content: flex-start; flex-wrap: wrap; }

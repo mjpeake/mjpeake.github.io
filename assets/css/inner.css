@@ -11,7 +11,7 @@
 }
 .is-inner > main {
     display: block;
-    padding-top: 44px;
+    padding-top: 28px;
 }
 .inner-content {
     width: calc(100% - 2 * var(--home-gutter));
@@ -21,11 +21,11 @@
     box-sizing: border-box;
 }
 .inner-heading {
-    margin-bottom: 28px;
+    margin-bottom: 32px;
 }
 .inner-heading h1 {
     margin: 0 0 10px;
-    font: 600 clamp(2rem, 4vw, 4.2rem)/1 var(--main-font);
+    font: 600 clamp(2rem, 3.6vw, 3.7rem)/1 var(--main-font);
     letter-spacing: -.035em;
 }
 .inner-heading p {
@@ -34,7 +34,7 @@
     color: var(--muted-text);
 }
 @media (max-width: 700px) {
-    .is-inner > main { padding-top: 24px; }
-    .inner-heading { margin-bottom: 18px; }
+    .is-inner > main { padding-top: 14px; }
+    .inner-heading { margin-bottom: 22px; }
     .inner-content { padding-bottom: 40px; }
 }
