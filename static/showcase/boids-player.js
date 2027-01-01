@@ -18,9 +18,36 @@ setSurface();
 const ink = () => dark ? "#FAFAFA" : "#111111";
 const sketch = window.ColourfulBoids("artwork", ink(), config.background);
 const nativeDraw = sketch.draw;
-// The approved homepage iframe is viewport-sized; native resize already has
-// no reliable lifecycle while paused, and the CSS canvas scales on resize.
-sketch.windowResized = undefined;
+// Resize the actual p5 canvas instead of stretching it with CSS. Preserve
+// native flock members and trail shapes, adjusting density for the new area.
+let resizeTimer;
+sketch.windowResized = () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    if (firstFrame || !sketch.flock?.length) return;
+    const parent = sketch.canvas.parentElement;
+    const width = parent.offsetWidth, height = parent.offsetHeight;
+    const oldWidth = sketch.width, oldHeight = sketch.height;
+    if (!width || !height || (width === oldWidth && height === oldHeight)) return;
+    sketch.resizeCanvas(width, height, true);
+    sketch.determineCellCount(width, height);
+    sketch.determinePopSize(width, height, sketch.popDensity);
+    for (const boid of sketch.flock) {
+      const dx = boid.position.x * (width / oldWidth - 1);
+      const dy = boid.position.y * (height / oldHeight - 1);
+      boid.position.x += dx;
+      boid.position.y += dy;
+      for (const point of boid.body) { point.x += dx; point.y += dy; }
+      boid.cell = boid.currentCell();
+    }
+    const NativeBoid = sketch.flock[0].constructor;
+    const target = Math.max(1, Math.ceil(sketch.popSize));
+    sketch.flock.splice(target);
+    while (sketch.flock.length < target) sketch.flock.push(new NativeBoid(sketch));
+    applyColours();
+    still(); // never advance a paused flock just to redraw it
+  }, 100);
+};
 
 function applyColours() {
   config = paletteConfig("boids", channel.palette, dark);

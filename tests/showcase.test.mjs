@@ -107,7 +107,7 @@ function harness(reduced = false, random = null, dark = false) {
   const window = { ...eventTarget(), matchMedia: () => media };
   const source = fs.readFileSync(new URL("../assets/js/showcase.js", import.meta.url), "utf8");
   // Supply the already-imported production module in a deterministic DOM VM.
-  const testable = source.replace('await import(new URL("palettes.js?v=92b39568", base).href)', "paletteModule");
+  const testable = source.replace('await import(new URL("palettes.js", base).href)', "paletteModule");
   // Drive earlier lifecycle tests with a deterministic traversal while still
   // exercising the production random-selection function.
   const paletteModule = { ...policy, nextPalette(engine, theme, previous) {
@@ -521,4 +521,50 @@ test("initial loader keeps the authentic still until a native scene is ready", (
   h.ready();
   assert.equal(h.layer.children[0].classList.contains("active"), true);
   assert.equal(h.pause.disabled, false);
+});
+
+test("an incompatible theme palette rebuild retains elapsed dwell", () => {
+  const h = harness(false, null, true);
+  h.ready();
+  // Find a dark-only tile palette while exercising actual repeated switches.
+  for (let i = 0; i < 40 && paletteIds("tiles", false).includes(h.params().get("palette")); i++) {
+    for (let n = 0; n < 3; n++) { h.next.emit("click"); h.ready(); }
+  }
+  assert.equal(paletteIds("tiles", false).includes(h.params().get("palette")), false);
+  h.advance(25000);
+  h.document.emit("themechange", { detail: { theme: "light" } });
+  h.ready();
+  assert.equal(Number(h.progress.style["--progress"]), 25/60);
+  h.advance(34999);
+  assert.match(h.latest().src, /tiles\.html/);
+  h.advance(1);
+  assert.match(h.latest().src, /boids\.html/);
+});
+
+test("title hover and page lifecycle preserve the automatic timer remainder", () => {
+  const h = harness();
+  h.ready();
+  h.advance(12000);
+  h.title.emit("pointerenter");
+  h.advance(60000);
+  assert.equal(h.frames.length, 1);
+  assert.match(h.progress.getAttribute("aria-valuetext"), /Rotation paused/);
+  h.title.emit("pointerleave");
+  h.advance(1000);
+  h.window.emit("pagehide");
+  h.advance(100000);
+  assert.equal(h.frames.length, 1);
+  h.window.emit("pageshow");
+  h.advance(46999);
+  assert.equal(h.frames.length, 1);
+  h.advance(1);
+  assert.match(h.latest().src, /boids\.html/);
+});
+
+test("progress explicitly describes a paused scene", () => {
+  const h = harness();
+  h.ready();
+  h.advance(12000);
+  h.pause.emit("click");
+  assert.equal(h.progress.getAttribute("aria-valuetext"), "Paused · 48 seconds remaining");
 });

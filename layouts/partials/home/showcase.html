@@ -1,7 +1,7 @@
 {{- $showcase := .Params.showcase }}
 <section class="home-hero" aria-label="Generative artwork showcase">
   <figure class="showcase">
-    <div id="stage6" class="showcase-stage" data-showcase-base="{{ "showcase/" | relURL }}">
+    <div id="stage6" class="showcase-stage" data-showcase-base="{{ partial "home/native-base.html" . }}">
       {{- $still := resources.Get "images/gallery/wavingtiles/wavingtiles-1.webp" }}
       <img class="showcase-still" src="{{ $still.RelPermalink }}" alt="" width="{{ $still.Width }}" height="{{ $still.Height }}" fetchpriority="high" aria-hidden="true">
       <div class="artwork-layers" aria-hidden="true"></div>

@@ -1,4 +1,4 @@
-import { paletteConfig, tilesDensity } from "./palettes.js?v=92b39568";
+import { paletteConfig, tilesDensity } from "./palettes.js";
 import { playerChannel } from "./player-channel.js";
 
 // The native engine's requestAnimationFrame loop is retained. Its timestamps

@@ -32,9 +32,9 @@ design-study query options are present.
   dimensions permit. The integer tile-size cap limits the actual native
   grid to 12,000 cells and at least 7 CSS pixels per tile. This preserves
   the same native shape/noise/tempo but avoids overly dense wide or short
-  viewports. Renderer, palette policy, player and HTML entry point use
-  content-derived version queries (renderer `3027c74a`, palette `92b39568`,
-  player `89a44ac8`, entry `445ba3ab`) to avoid stale versions.
+  viewports. Hugo publishes native renderer HTML, CSS, scripts and dependency files under
+  one content-addressed directory. Any source change creates a new directory
+  and all relative imports resolve within that version, avoiding mixed caches.
 - **Flow Fields:** `flow-engine.js` is the compiled native project renderer
   from [4ad6184](https://github.com/mjpeake/flowfields/commit/4ad61845cb3cd4896f66956dbd018e54e70f2d0e)
   on the isolated `showcase-continuous-trails` branch.
@@ -107,3 +107,8 @@ This checks palette membership and exact colours, random palette membership, no 
 timer and progress, pause/resume, reduced motion, background-tab timing, rapid-switch frame retirement,
 theme restoration, same-origin readiness messages, and native Waving Tiles canvas geometry/colour equivalence across refresh rates and paused redraws. The responsive Hugo
 homepage additionally needs a browser run to verify its rendered visuals. The progress display updates at 10 Hz against the actual elapsed-time rotation clock, and the controller retains at most one outgoing still during a swap.
+
+Resize the Boids canvas natively, preserve existing positions and trail shapes,
+recalculate native density, and redraw paused artwork without advancing it.
+Theme changes retain the current slideshow remainder, and hovered titles or
+hidden pages suspend rotation until the visitor leaves or returns.

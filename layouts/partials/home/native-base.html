@@ -1,0 +1,17 @@
+{{- /* Every native iframe and dependency gets the same content-addressed directory.
+  The relative import paths stay unchanged. Any source edit creates a new URL. */ -}}
+{{- $files := slice "vendor/colourfulboids.js" "vendor/colourfulboids.js.LICENSE.txt" -}}
+{{- range readDir "static/showcase" -}}
+  {{- if not .IsDir -}}{{- $files = $files | append (printf "showcase/%s" .Name) -}}{{- end -}}
+{{- end -}}
+{{- $digest := "" -}}
+{{- range sort $files -}}
+  {{- $digest = printf "%s%s:%s;" $digest . (sha256 (readFile (printf "static/%s" .))) -}}
+{{- end -}}
+{{- $version := sha256 $digest | truncate 16 "" -}}
+{{- $base := printf "native/%s/" $version -}}
+{{- range $files -}}
+  {{- $asset := resources.FromString (printf "%s%s" $base .) (readFile (printf "static/%s" .)) -}}
+  {{- $published := $asset.RelPermalink -}}
+{{- end -}}
+{{- return (printf "%sshowcase/" $base | relURL) -}}

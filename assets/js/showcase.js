@@ -15,11 +15,14 @@
   const base = new URL(stage.dataset.showcaseBase, document.baseURI);
   const {
     SHOWCASE_DURATION: duration, engines, projects, paletteIds, nextPalette, paletteConfig, sameStops,
-  } = await import(new URL("palettes.js?v=92b39568", base).href);
+  } = await import(new URL("palettes.js", base).href);
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const root = document.documentElement;
   let dark = root.dataset.theme === "dark";
   let paused = reducedMotion.matches;
+  try { paused ||= sessionStorage.getItem("showcase-paused") === "true"; } catch {}
+  let titleHovered = false;
+  let pageHidden = false;
   let visible = true;
   let active = null;
   let loading = null;
@@ -47,7 +50,7 @@
   const pauseIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>';
 
   function canPlay() {
-    return !paused && !document.hidden && visible;
+    return !paused && !document.hidden && !pageHidden && visible;
   }
 
   function syncPlayback() {
@@ -63,6 +66,7 @@
     pauseButton.dataset.state = paused ? "paused" : "playing";
     pauseButton.innerHTML = paused ? playIcon : pauseIcon;
     reconcilePreparation();
+    paintProgress();
   }
 
   function focusBlocksRotation() {
@@ -77,10 +81,13 @@
     const elapsed = duration - left;
     progress.style.setProperty("--progress", String(Math.min(1, Math.max(0, elapsed / duration))));
     const value = String(Math.floor(elapsed / 1000));
-    if (progress.getAttribute("aria-valuenow") !== value) {
-      progress.setAttribute("aria-valuenow", value);
-      progress.setAttribute("aria-valuetext", `${Math.ceil(left / 1000)} seconds until next animation`);
-    }
+    if (progress.getAttribute("aria-valuenow") !== value) progress.setAttribute("aria-valuenow", value);
+    const seconds = Math.ceil(left / 1000);
+    const state = loading ? "Preparing animation" :
+      paused || reducedMotion.matches ? "Paused" :
+      started === null ? "Rotation paused" : null;
+    const description = state ? `${state} · ${seconds} seconds remaining` : `${seconds} seconds until next animation`;
+    if (progress.getAttribute("aria-valuetext") !== description) progress.setAttribute("aria-valuetext", description);
     // A 60-second line moves less than one CSS pixel in 100ms. Do not
     // compete with native art rendering for every display refresh.
     if (started !== null) progressTimer = setTimeout(paintProgress, 100);
@@ -100,7 +107,7 @@
 
   function schedule() {
     stopClock();
-    if (!active || loading || !canPlay() || reducedMotion.matches || focusBlocksRotation()) return;
+    if (!active || loading || !canPlay() || reducedMotion.matches || focusBlocksRotation() || titleHovered) return;
     started = performance.now();
     clock = setTimeout(() => {
       stopClock();
@@ -164,7 +171,7 @@
     scene.timeout = null;
     // Browser animation frames stop when hidden. Do not report a failure
     // while the user is in another tab or has scrolled away from the hero.
-    if (!visible || document.hidden) return;
+    if (!visible || document.hidden || pageHidden) return;
     scene.timeout = setTimeout(() => {
       if (loading !== scene) return;
       cancelLoading();
@@ -199,8 +206,6 @@
     layers.append(scene.element);
     // Give the native frame an initial still, then start on readiness.
     const url = new URL(projects[engine].page, base);
-    if (engine === "tiles") url.searchParams.set("v", "445ba3ab");
-    if (engine === "flow") url.searchParams.set("v", "1eb081f0");
     url.hash = new URLSearchParams({ token, dark: scene.dark ? "1" : "0", palette: config.id, paused: "1" });
     frame.src = url.href;
   }
@@ -311,8 +316,7 @@
     if (rebuild) {
       // Native tile gradients capture their ordered stops at startup. Rebuild
       // only when those stops actually change; keep the 60s timer remainder.
-      loadScene(scene.engine, palette, Boolean(loading?.resetClock) ||
-        (scene.engine !== "flow" && palette !== scene.config.id));
+      loadScene(scene.engine, palette, Boolean(loading?.resetClock));
     } else {
       const changed = scene.config.id !== config.id || scene.config.background !== config.background ||
         !sameStops(scene.config.colors, config.colors);
@@ -330,6 +334,7 @@
 
   pauseButton.addEventListener("click", () => {
     paused = !paused;
+    try { sessionStorage.setItem("showcase-paused", String(paused)); } catch {}
     explicitPlayFocus = paused ? null : pauseButton;
     syncPlayback();
     schedule();
@@ -345,6 +350,21 @@
     syncPlayback();
     schedule();
   });
+
+  window.addEventListener("pagehide", () => {
+    pageHidden = true;
+    armLoadTimeout(loading);
+    syncPlayback();
+    schedule();
+  });
+  window.addEventListener("pageshow", () => {
+    pageHidden = false;
+    armLoadTimeout(loading);
+    syncPlayback();
+    schedule();
+  });
+  title.addEventListener("pointerenter", () => { titleHovered = true; schedule(); });
+  title.addEventListener("pointerleave", () => { titleHovered = false; schedule(); });
 
   // Interaction exposes controls without allowing selection/drag over the art.
   for (const type of ["selectstart", "dragstart"]) {
@@ -371,7 +391,7 @@
 
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(entries => {
-      visible = entries[0].isIntersecting;
+      visible = entries[0].intersectionRatio >= 0.05;
       armLoadTimeout(loading);
       syncPlayback();
       schedule();
