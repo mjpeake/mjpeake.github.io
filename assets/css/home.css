@@ -21,6 +21,9 @@
     -webkit-user-select: none;
 }
 [data-theme="dark"] .showcase-stage { background: #080808; }
+/* Decorative stills and native artwork must not become pointer targets.
+   The stage keeps ordinary page interaction; caption controls remain clickable. */
+.showcase-stage > picture, .showcase-still { pointer-events: none; }
 .showcase-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .showcase-controls[hidden], .progress9[hidden] { display: none; }
 .artwork-layers, .scene-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }

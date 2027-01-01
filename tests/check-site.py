@@ -49,6 +49,7 @@ def check(root):
     home = pages["/"]
     still = home.find("img", **{"class": "showcase-still"})
     assert len(still) == 1 and still[0]["fetchpriority"] == "high", "Missing authentic opening still"
+    assert still[0]["draggable"] == "false", "Decorative showcase still must not be draggable"
     assert still[0]["width"] == "3840" and still[0]["height"] == "2160"
     assert "3840w" in still[0]["srcset"] and "960w" in still[0]["srcset"]
     assert "177.78vh" in still[0]["sizes"], "Cover crop must choose a sufficiently large source"
