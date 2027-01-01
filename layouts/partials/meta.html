@@ -9,7 +9,8 @@
     {{- $defaultDescription = "Software projects by Matt Peake, including generative art, simulations and small games." }}
   {{- end }}
   {{- $description := or .Description .Params.description $defaultDescription }}
-  {{- $title := cond .IsHome "Matt Peake | Software engineer & generative art" (printf "%s | %s" .Title site.Title) }}
+  {{- $title := cond .IsHome site.Title (printf "%s | %s" .Title site.Title) }}
+  {{- $shareTitle := cond .IsHome "Matt Peake | Software engineer & generative art" $title }}
   <meta name="description" content="{{ $description }}">
   <title>{{ $title }}</title>
   {{- if or (ne site.BaseURL "https://mattpeake.com/") (eq .Kind "404") }}
@@ -18,12 +19,12 @@
   {{- if ne .Kind "404" }}
   <link rel="canonical" href="{{ .Permalink }}">
   {{- end }}
-  <meta property="og:title" content="{{ $title }}">
+  <meta property="og:title" content="{{ $shareTitle }}">
   <meta property="og:description" content="{{ $description }}">
   <meta property="og:type" content="website">
   <meta property="og:url" content="{{ .Permalink }}">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="{{ $title }}">
+  <meta name="twitter:title" content="{{ $shareTitle }}">
   <meta name="twitter:description" content="{{ $description }}">
   {{- with resources.Get "images/social/halo-right-share.jpg" }}
     <meta property="og:image" content="{{ .Permalink }}">

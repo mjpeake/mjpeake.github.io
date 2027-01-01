@@ -51,8 +51,10 @@ def check(root):
     assert len(still) == 1 and still[0]["fetchpriority"] == "high", "Missing authentic opening still"
     assert still[0]["width"] == "3840" and still[0]["height"] == "2160"
     assert "3840w" in still[0]["srcset"] and "960w" in still[0]["srcset"]
+    assert "177.78vh" in still[0]["sizes"], "Cover crop must choose a sufficiently large source"
     portrait = home.find("source", media="(orientation: portrait)")
     assert len(portrait) == 1 and "1440w" in portrait[0]["srcset"] and "480w" in portrait[0]["srcset"]
+    assert "56.25vh" in portrait[0]["sizes"]
     assert "hidden" in home.find("div", **{"class": "showcase-controls"})[0], "Controls must progressively enhance"
     native = home.find("div", id="stage6")[0]["data-showcase-base"]
     assert re.fullmatch(r"/native/[a-f0-9]{16}/showcase/", native), "Missing content-addressed native path"
