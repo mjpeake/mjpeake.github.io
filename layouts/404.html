@@ -12,7 +12,12 @@
             {{- $logo := resources.Get "images/icons/logo.svg" }}
             <div class="logo-404"><a href="{{ .Site.BaseURL }}" aria-label="Matt Peake home"><span class="logo-mark" style="--logo-url: url('{{ $logo.RelPermalink }}');" aria-hidden="true"></span></a></div>
             <h1 class="text-404" aria-label="404 — Page not found">404</h1>
-            <div class="subtext-404">PAGE NOT FOUND</div>
+            <p class="subtext-404">Page not found</p>
+            <nav class="recovery-404" aria-label="Find your way back">
+                <a href="{{ site.BaseURL }}">Home</a>
+                <a href="{{ "projects/" | relURL }}">Projects</a>
+                <a href="{{ "gallery/" | relURL }}">Gallery</a>
+            </nav>
         </div>
     </main>
 </body>

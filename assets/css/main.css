@@ -168,42 +168,37 @@ a {
 
 
 .body-404 {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  -webkit-transform: translate(-50%, -50%);
-  transform: translate(-50%, -50%);
-
-  -webkit-user-select: none;
-  -ms-user-select: none;
-  user-select: none;
+  min-height: 100vh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem 1rem;
 }
-
-.logo-404 {
-  width: min-content;
-  margin: auto;
-
-  .logo-mark {
-    width: 5vh;
-    height: 5vh;
-  }
-}
-
+.logo-404 .logo-mark { width: 3rem; height: 3rem; }
 h1.text-404 {
   margin: 0;
-  line-height: inherit;
   text-align: center;
-  font-family: var(--main-font);
-  font-weight: bold;
-  font-size: 12vh;
+  font: bold clamp(4rem, 12vw, 8rem)/1.2 var(--main-font);
   color: var(--textcolor);
 }
-
 .subtext-404 {
   text-align: center;
-  font-family: var(--text-font);
-  font-size: 2vh;
+  font: 1.1rem/1.5 var(--text-font);
   color: var(--muted-text);
+  margin: 0 0 1rem;
+}
+.recovery-404 {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.recovery-404 a {
+  color: var(--textcolor);
+  text-decoration: underline;
+  padding: .5rem;
 }
 
 .logo-mark {

@@ -1,5 +1,5 @@
-baseURL = 'https://www.mattpeake.com/'
-languageCode = 'en-us'
+baseURL = 'https://mattpeake.com/'
+languageCode = 'en-gb'
 title = 'Matt Peake'
 
 disableKinds = ["taxonomy"]
@@ -8,9 +8,9 @@ ignoreErrors = ["error-disable-taxonomy"] # you will get a console error message
 [menu]
 [[menu.main]]
   name = 'gallery'
-  url = '/gallery'
+  url = '/gallery/'
   weight = 10
 [[menu.main]]
   name = 'projects'
-  url = '/projects'
+  url = '/projects/'
   weight = 20
