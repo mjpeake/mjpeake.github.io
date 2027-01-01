@@ -21,6 +21,8 @@
     -webkit-user-select: none;
 }
 [data-theme="dark"] .showcase-stage { background: #080808; }
+.showcase-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.showcase-controls[hidden], .progress9[hidden] { display: none; }
 .artwork-layers, .scene-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .scene-layer { opacity: 0; transition: opacity .42s ease; isolation: isolate; }
 .scene-layer.active { opacity: 1; }
@@ -39,20 +41,21 @@
     box-sizing: border-box;
     width: 436px;
     max-width: calc(100% - 2 * var(--home-gutter) + var(--caption-inset));
-    height: 96px;
+    min-height: 96px;
     padding: 14px 13px 14px var(--caption-inset);
     background: var(--caption);
     backdrop-filter: blur(12px);
     border-radius: 4px;
     color: var(--textcolor);
 }
+.scene6-caption:has(.showcase-controls[hidden]) { grid-template-columns: 1fr; }
 .showcase-meta { display: grid; gap: 3px; min-width: 0; align-content: center; }
 #work-title {
     color: inherit;
     font: 500 clamp(1.55rem, 2.2vw, 2rem)/1.16 var(--main-font);
     letter-spacing: -.012em;
     min-height: 38px;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
     text-decoration: none;
 }
 #work-title:focus-visible { -webkit-text-stroke: .55px currentColor; }
@@ -106,7 +109,7 @@
 @media (max-width: 700px) {
     .is-home { --caption-inset: 14px; }
     .showcase-stage { min-height:400px; }
-    .scene6-caption { bottom:20px; width:min(364px,calc(100% - 2 * (var(--home-gutter) - var(--caption-inset)))); max-width:none; gap:6px; height:88px; padding:11px 8px 11px var(--caption-inset); }
+    .scene6-caption { bottom:20px; width:min(364px,calc(100% - 2 * (var(--home-gutter) - var(--caption-inset)))); max-width:none; gap:6px; min-height:88px; padding:11px 8px 11px var(--caption-inset); }
     #work-title { font-size:1.4rem; min-height:29px; }
     #work-series { font-size:.77rem; min-height:17px; }
     .home-spread { padding:38px 0; }
@@ -121,4 +124,10 @@
 @media (prefers-reduced-motion: reduce) {
     .scene-layer, .scene-layer iframe, .home-picture img { transition:none; }
     .home-image:hover img { scale:1; }
+}
+
+.showcase-controls button:disabled { opacity: .45; cursor: default; }
+@media (max-height: 440px) {
+    .showcase-stage { min-height: 0; }
+    .scene6-caption { bottom: 12px; }
 }

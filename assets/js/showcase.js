@@ -9,6 +9,7 @@
   const pauseButton = stage.querySelector("#motion6");
   const switchButton = stage.querySelector("#next8");
   const progress = stage.querySelector(".progress9");
+  const controls = stage.querySelector(".showcase-controls");
   if (!layers || !title || !subtitle || !pauseButton || !switchButton || !progress) return;
 
   const base = new URL(stage.dataset.showcaseBase, document.baseURI);
@@ -51,6 +52,7 @@
 
   function syncPlayback() {
     const playing = canPlay();
+    pauseButton.disabled = !active;
     // Only the committed frame runs; a loading frame draws one still for
     // readiness. This avoids two CPU-intensive animations running at once.
     post(active, playing ? "play" : "pause");
@@ -151,6 +153,7 @@
     retire(old);
     if (scene.resetClock) remaining = duration;
     label(scene);
+    progress.hidden = false;
     syncPlayback();
     schedule();
   }
@@ -165,7 +168,7 @@
     scene.timeout = setTimeout(() => {
       if (loading !== scene) return;
       cancelLoading();
-      if (!active) subtitle.textContent = "Animation unavailable";
+      if (!active) subtitle.textContent = "Still image · animation unavailable";
       else {
         // A failed load should not spin retries at zero remaining time.
         remaining = duration;
@@ -260,11 +263,6 @@
     cancelPreparation();
     const scene = createScene(engine, palette, resetClock);
     loading = scene;
-    if (!active) {
-      scene.element.classList.add("active");
-      scene.element.style.zIndex = "1";
-      label(scene);
-    }
     startFrame(scene);
     armLoadTimeout(scene);
     syncPlayback();
@@ -381,9 +379,12 @@
   }
 
   // Preserve the engine order, with a fresh random palette for each visit.
+  if (controls) controls.hidden = false;
   loadScene("tiles", paletteForNext("tiles"));
 })().catch(error => {
   console.error("Could not initialise the homepage showcase", error);
   const subtitle = document.querySelector("#work-series");
-  if (subtitle) subtitle.textContent = "Animation unavailable";
+  if (subtitle) subtitle.textContent = "Still image · animation unavailable";
+  const controls = document.querySelector(".showcase-controls");
+  if (controls) controls.hidden = true;
 });

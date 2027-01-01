@@ -2,23 +2,24 @@
 <section class="home-hero" aria-label="Generative artwork showcase">
   <figure class="showcase">
     <div id="stage6" class="showcase-stage" data-showcase-base="{{ "showcase/" | relURL }}">
+      {{- $still := resources.Get "images/gallery/wavingtiles/wavingtiles-1.webp" }}
+      <img class="showcase-still" src="{{ $still.RelPermalink }}" alt="" width="{{ $still.Width }}" height="{{ $still.Height }}" fetchpriority="high" aria-hidden="true">
       <div class="artwork-layers" aria-hidden="true"></div>
       <div class="scene6-caption">
         <div class="showcase-meta">
           <a id="work-title" href="{{ $showcase.url }}">{{ $showcase.title }}</a>
-          <span id="work-series">Riptide</span>
+          <span id="work-series">Blue tile study</span>
         </div>
-        <div class="showcase-controls" role="group" aria-label="Animation controls">
+        <div class="showcase-controls" hidden role="group" aria-label="Animation controls">
           <button id="next8" type="button" aria-label="Switch animation" title="Switch animation">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 3 4 4-4 4M20 7H4m4 14-4-4 4-4M4 17h16"/></svg>
           </button>
-          <button id="motion6" type="button" aria-label="Pause showcase" title="Pause showcase">
+          <button id="motion6" type="button" disabled aria-label="Pause showcase" title="Pause showcase">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
           </button>
         </div>
-        <div class="progress9" role="progressbar" aria-label="Showcase progress" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0" aria-valuetext="60 seconds until next animation"><i></i></div>
+        <div class="progress9" hidden role="progressbar" aria-label="Showcase progress" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0" aria-valuetext="60 seconds until next animation"><i></i></div>
       </div>
-      <noscript><p class="showcase-fallback">View the <a href="{{ $showcase.url }}">{{ $showcase.title }}</a> animation.</p></noscript>
     </div>
   </figure>
 </section>

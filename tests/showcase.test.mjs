@@ -259,7 +259,7 @@ test("an initial renderer hidden by a background tab does not time out", () => {
   h.document.hidden = true;
   h.document.emit("visibilitychange");
   h.advance(60000);
-  assert.notEqual(h.subtitle.textContent, "Animation unavailable");
+  assert.notEqual(h.subtitle.textContent, "Still image · animation unavailable");
   h.document.hidden = false;
   h.document.emit("visibilitychange");
   h.ready();
@@ -467,7 +467,7 @@ test("Flow-specific preparation and active-load deadlines allow 20 seconds witho
   assert.equal(other.layer.children.includes(first.parent), true);
   other.advance(1);
   assert.equal(other.layer.children.includes(first.parent), false);
-  assert.equal(other.subtitle.textContent, "Animation unavailable");
+  assert.equal(other.subtitle.textContent, "Still image · animation unavailable");
 });
 
 test("random opening and repeat visits are eligible and standby keeps its draw", () => {
@@ -506,4 +506,19 @@ test("random opening and repeat visits are eligible and standby keeps its draw",
       h.ready();
     }
   }
+});
+
+test("initial loader keeps the authentic still until a native scene is ready", () => {
+  const h = harness();
+  assert.equal(h.layer.children.length, 1);
+  assert.equal(h.layer.children[0].classList.contains("active"), false);
+  assert.equal(h.pause.disabled, true);
+  h.advance(12000);
+  assert.equal(h.layer.children.length, 0);
+  assert.equal(h.subtitle.textContent, "Still image · animation unavailable");
+  assert.equal(h.pause.disabled, true);
+  h.next.emit("click");
+  h.ready();
+  assert.equal(h.layer.children[0].classList.contains("active"), true);
+  assert.equal(h.pause.disabled, false);
 });

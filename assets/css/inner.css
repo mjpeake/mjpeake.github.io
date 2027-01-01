@@ -7,7 +7,7 @@
 }
 .is-inner .navmenu-text[aria-current="page"] {
     color: var(--textcolor);
-    border-bottom: 3px solid var(--border-color);
+    border-bottom: 3px solid var(--muted-text);
 }
 .is-inner > main {
     display: block;
@@ -37,4 +37,7 @@
     .is-inner > main { padding-top: 14px; }
     .inner-heading { margin-bottom: 22px; }
     .inner-content { padding-bottom: 40px; }
+}
+[data-theme="dark"] .is-inner .navmenu-text[aria-current="page"] {
+    border-bottom-color: var(--border-color);
 }
