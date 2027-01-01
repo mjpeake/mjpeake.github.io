@@ -1,103 +1,69 @@
 (function () {
-  var modal = document.getElementById("image-fullscreen");
-  var modalImg = document.getElementById("image-fullscreen-content");
-  var caption = document.getElementById("image-fullscreen-caption");
+  const modal = document.getElementById("image-fullscreen");
+  const modalImg = document.getElementById("image-fullscreen-content");
+  const caption = document.getElementById("image-fullscreen-caption");
+  if (!modal || !modalImg || !caption || typeof modal.showModal !== "function") return;
 
-  if (!modal || !modalImg || !caption) {
-    return;
-  }
+  const closeButton = modal.querySelector("[data-gallery-close]");
+  const prevButton = modal.querySelector("[data-gallery-prev]");
+  const nextButton = modal.querySelector("[data-gallery-next]");
+  const triggers = Array.from(document.querySelectorAll(".image-fullscreen-target"));
+  if (!closeButton || !prevButton || !nextButton || !triggers.length) return;
 
-  var closeButton = modal.querySelector("[data-gallery-close]");
-  var prevButton = modal.querySelector("[data-gallery-prev]");
-  var nextButton = modal.querySelector("[data-gallery-next]");
-  var triggers = Array.prototype.slice.call(document.querySelectorAll(".image-fullscreen-target"));
-  var activeIndex = 0;
-  var activeTrigger = null;
-
-  if (!closeButton || !prevButton || !nextButton || !triggers.length) {
-    return;
-  }
-
-  function getImageData(index) {
-    var trigger = triggers[index];
-    return {
-      src: trigger.getAttribute("data-gallery-src"),
-      alt: trigger.getAttribute("data-gallery-alt"),
-      type: trigger.getAttribute("data-gallery-type"),
-      description: trigger.getAttribute("data-gallery-description")
-    };
-  }
+  let activeIndex = 0;
+  let activeTrigger = null;
 
   function setActiveImage(index) {
     activeIndex = (index + triggers.length) % triggers.length;
-    var image = getImageData(activeIndex);
+    const trigger = triggers[activeIndex];
     modalImg.parentElement.scrollTop = 0;
-    modalImg.src = image.src;
-    modalImg.alt = image.alt;
-    caption.textContent = image.type + " - " + image.description;
+    modalImg.src = trigger.href;
+    modalImg.alt = trigger.dataset.galleryAlt;
+    caption.textContent = trigger.dataset.galleryType + " — " + trigger.dataset.galleryTitle + ". " + trigger.dataset.galleryAlt;
   }
 
   function openModal(index, trigger) {
     activeTrigger = trigger;
     setActiveImage(index);
-    modal.classList.add("is-open");
-    modal.setAttribute("aria-hidden", "false");
+    modal.showModal();
     document.documentElement.classList.add("gallery-modal-open");
     closeButton.focus();
   }
 
   function closeModal() {
-    modal.classList.remove("is-open");
-    modal.setAttribute("aria-hidden", "true");
+    if (modal.open) modal.close();
+  }
+
+  modal.addEventListener("close", () => {
     document.documentElement.classList.remove("gallery-modal-open");
     modalImg.removeAttribute("src");
-
-    if (activeTrigger) {
-      activeTrigger.focus();
-    }
-  }
-
-  function showPrevious() {
-    setActiveImage(activeIndex - 1);
-  }
-
-  function showNext() {
-    setActiveImage(activeIndex + 1);
-  }
-
-  triggers.forEach(function (trigger, index) {
-    trigger.addEventListener("click", function () {
+    activeTrigger?.focus();
+    activeTrigger = null;
+  });
+  triggers.forEach((trigger, index) => {
+    trigger.addEventListener("click", event => {
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
       openModal(index, trigger);
     });
   });
-
   closeButton.addEventListener("click", closeModal);
-  prevButton.addEventListener("click", showPrevious);
-  nextButton.addEventListener("click", showNext);
+  prevButton.addEventListener("click", () => setActiveImage(activeIndex - 1));
+  nextButton.addEventListener("click", () => setActiveImage(activeIndex + 1));
 
-  modal.addEventListener("click", function (event) {
-    if (event.target === modal) {
-      closeModal();
-    }
+  modal.addEventListener("click", event => {
+    if (event.target === modal) closeModal();
   });
-
-  document.addEventListener("keydown", function (event) {
-    if (!modal.classList.contains("is-open")) {
-      return;
-    }
-
+  modal.addEventListener("keydown", event => {
     if (event.key === "Tab") {
-      var first = event.shiftKey ? closeButton : nextButton;
-      if (document.activeElement === first) {
+      const edge = event.shiftKey ? closeButton : nextButton;
+      if (document.activeElement === edge) {
         event.preventDefault();
         (event.shiftKey ? nextButton : closeButton).focus();
       }
-    } else if (event.key === "Escape") {
-      closeModal();
-    } else if (event.key === "ArrowLeft") {
-      showPrevious();
-    } else if (event.key === "ArrowRight") {
-      showNext();
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      setActiveImage(activeIndex + (event.key === "ArrowRight" ? 1 : -1));
     }
   });
 }());

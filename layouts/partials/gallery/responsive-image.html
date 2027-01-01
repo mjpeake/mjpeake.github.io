@@ -1,0 +1,16 @@
+{{- $image := .image -}}
+{{- $variants := slice -}}
+{{- range slice 320 640 960 1280 -}}
+  {{- if lt . $image.Width -}}
+    {{- $variant := $image.Resize (printf "%dx webp q85" .) -}}
+    {{- $variants = $variants | append (printf "%s %dw" $variant.RelPermalink $variant.Width) -}}
+  {{- end -}}
+{{- end -}}
+{{- $variants = $variants | append (printf "%s %dw" $image.RelPermalink $image.Width) -}}
+{{- $preview := $image -}}
+{{- if gt $image.Width 640 -}}
+  {{- $preview = $image.Resize "640x webp q85" -}}
+{{- end -}}
+<img src="{{ $preview.RelPermalink }}" srcset="{{ delimit $variants ", " }}" sizes="{{ .sizes }}"
+  alt="{{ .alt }}" width="{{ $image.Width }}" height="{{ $image.Height }}"
+  loading="{{ .loading }}" decoding="async"{{ if .priority }} fetchpriority="high"{{ end }}>

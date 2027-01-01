@@ -1,0 +1,76 @@
+# Curated stable wall order; filenames identify original artwork, descriptions describe visible content.
+[[items]]
+image = "images/gallery/wavingtiles/wavingtiles-4.webp"
+type = "Waving Tiles"
+title = "Monochrome ripples"
+alt = "Fine white square tiles swell into luminous folds across charcoal."
+[[items]]
+image = "images/gallery/wavingtiles/wavingtiles-5.webp"
+type = "Waving Tiles"
+title = "Copper and gold ripples"
+alt = "Red, copper and warm gold tile clusters drift over a nearly black field."
+[[items]]
+image = "images/gallery/flowfields/flowfields-1.webp"
+type = "Flow Fields"
+title = "Subtle contours"
+alt = "Thin muted green and gold lines meander across deep charcoal like contours on a map."
+[[items]]
+image = "images/gallery/wavingtiles/wavingtiles-1.webp"
+type = "Waving Tiles"
+title = "Blue tile study"
+alt = "A densely gridded field of cool blue squares forms softly shifting bright and dark bands."
+[[items]]
+image = "images/gallery/colourfulboids/colourfulboids-3.webp"
+type = "Colourful Boids"
+title = "Green flock"
+alt = "A diagonal flock of luminous green and pale elongated marks crosses a near-black field."
+[[items]]
+image = "images/gallery/colourfulboids/colourfulboids-4.webp"
+type = "Colourful Boids"
+title = "Monochrome flock"
+alt = "White tapered trails sweep diagonally across black, loosely clustered at the centre."
+[[items]]
+image = "images/gallery/colourfulboids/colourfulboids-2.webp"
+type = "Colourful Boids"
+title = "Multicolour flock"
+alt = "A cluster of pink, yellow and blue tapered marks streams down a dark violet field."
+[[items]]
+image = "images/gallery/flowfields/flowfields-4.webp"
+type = "Flow Fields"
+title = "Cool curved streams"
+alt = "Broad pale mint and teal streams arc over a blue-grey field."
+[[items]]
+image = "images/gallery/wavingtiles/wavingtiles-3.webp"
+type = "Waving Tiles"
+title = "Violet and pink waves"
+alt = "Fine blue, violet and pink tiles brighten into broad curving bands."
+[[items]]
+image = "images/gallery/flowfields/flowfields-5.webp"
+type = "Flow Fields"
+title = "Green currents"
+alt = "Fine pale green streams curve and converge across a deep olive-green field."
+[[items]]
+image = "images/gallery/wavingtiles/wavingtiles-2.webp"
+type = "Waving Tiles"
+title = "Teal tile study"
+alt = "Muted teal squares change size across a dark green-blue grid."
+[[items]]
+image = "images/gallery/flowfields/flowfields-3.webp"
+type = "Flow Fields"
+title = "Ink-like blue currents"
+alt = "Fine blue lines ripple and whirl across an off-white ground like ink on paper."
+[[items]]
+image = "images/gallery/flowfields/flowfields-6.webp"
+type = "Flow Fields"
+title = "Red branching currents"
+alt = "Scarlet strands converge and fan into a branching luminous form on black."
+[[items]]
+image = "images/gallery/flowfields/flowfields-2.webp"
+type = "Flow Fields"
+title = "Warm arcing streams"
+alt = "Long narrow yellow, orange, red and cool-coloured streams arc diagonally across black."
+[[items]]
+image = "images/gallery/colourfulboids/colourfulboids-1.webp"
+type = "Colourful Boids"
+title = "Orange flock"
+alt = "A column of orange and warm white tapered trails streams vertically against black."

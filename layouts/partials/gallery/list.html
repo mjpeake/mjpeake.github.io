@@ -1,50 +1,24 @@
-{{- $shuffledImages := slice }}
-
-{{- range .Params.gallery }}
-  {{- $type := .type }}
-  {{- $description := .description }}
-  {{- $images := resources.Match .location }}
-
-  {{- range $images }}
-    {{- $shuffledImages = $shuffledImages | append (dict "image" . "type" $type "description" $description) }}
-  {{- end }}
-{{- end }}
-
-{{- $shuffledImages = partial "tools/shuffle.html" $shuffledImages }}
-
 <div class="gallery">
-  {{- range $index, $item := $shuffledImages }}
-  {{- $imageAlt := printf "%s artwork %d" $item.type (add $index 1) }}
-  <div class="image-container">
-    <button
-      class="image-fullscreen-target"
-      type="button"
-      data-gallery-index="{{ $index }}"
-      data-gallery-src="{{ $item.image.RelPermalink }}"
-      data-gallery-alt="{{ $imageAlt }}"
-      data-gallery-type="{{ $item.type }}"
-      data-gallery-description="{{ $item.description }}"
-      aria-label="Open {{ $imageAlt }}">
-      <img
-        src="{{ $item.image.RelPermalink }}"
-        alt="{{ $imageAlt }}"
-        width="{{ $item.image.Width }}"
-        height="{{ $item.image.Height }}"
-        loading="lazy"
-        decoding="async">
-    </button>
-  </div>
+  {{- range $index, $item := site.Data.gallery.items }}
+    {{- with resources.Get $item.image }}
+      {{- $image := . }}
+      {{- $loading := "lazy" }}
+      {{- if in (slice 0 4 8 12) $index }}{{ $loading = "eager" }}{{ end }}
+      <div class="image-container">
+        <a class="image-fullscreen-target" href="{{ $image.RelPermalink }}"
+          data-gallery-title="{{ $item.title }}" data-gallery-alt="{{ $item.alt }}"
+          data-gallery-type="{{ $item.type }}" aria-label="Open {{ $item.title }} — {{ $item.type }}">
+          {{ partial "gallery/responsive-image.html" (dict "image" $image "alt" $item.alt "loading" $loading "priority" (eq $index 0) "sizes" "(max-width: 700px) calc((100vw - 52px) / 2), (max-width: 1000px) calc((100vw - 120px) / 3), (max-width: 1680px) calc((100vw - 132px) / 4), 387px") }}
+        </a>
+      </div>
+    {{- else }}
+      {{- errorf "Missing gallery artwork: %s" $item.image }}
+    {{- end }}
   {{- end }}
 </div>
 
-<div
-  id="image-fullscreen"
-  class="image-fullscreen"
-  role="dialog"
-  aria-modal="true"
-  aria-labelledby="image-fullscreen-caption"
-  aria-hidden="true">
-  <button class="image-fullscreen-close" type="button" data-gallery-close aria-label="Close gallery viewer">
+<dialog id="image-fullscreen" class="image-fullscreen" aria-label="Artwork viewer">
+  <button class="image-fullscreen-close" type="button" data-gallery-close aria-label="Close gallery viewer" autofocus>
     <i class="fas fa-times" aria-hidden="true"></i>
   </button>
 
@@ -56,7 +30,7 @@
     <figure class="image-fullscreen-figure" tabindex="0">
       <img id="image-fullscreen-content" class="image-fullscreen-content" alt="">
       <figcaption class="image-fullscreen-meta">
-        <span id="image-fullscreen-caption" class="image-fullscreen-caption"></span>
+        <span id="image-fullscreen-caption" class="image-fullscreen-caption" aria-live="polite" aria-atomic="true"></span>
       </figcaption>
     </figure>
 
@@ -64,4 +38,4 @@
       <i class="fas fa-chevron-right" aria-hidden="true"></i>
     </button>
   </div>
-</div>
+</dialog>

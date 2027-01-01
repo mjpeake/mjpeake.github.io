@@ -2,9 +2,11 @@
   {{- range . }}
     {{- $item := . }}
     {{- with resources.Get $item.image }}
-      {{- $image := .Resize "1000x webp q85" }}
+      {{- $image := . }}
+      {{- $alt := $item.alt }}
+      {{- range where site.Data.gallery.items "image" $item.image }}{{ $alt = .alt }}{{ end }}
       <a href="{{ "gallery/" | relURL }}" class="home-image">
-        <div class="home-picture"><img src="{{ $image.RelPermalink }}" alt="{{ $item.alt }}" width="{{ $image.Width }}" height="{{ $image.Height }}" loading="lazy" decoding="async"></div>
+        <div class="home-picture">{{ partial "gallery/responsive-image.html" (dict "image" $image "alt" $alt "loading" "lazy" "sizes" "(max-width: 700px) calc((100vw - 54px) / 2), (max-width: 900px) calc((100vw - 111px) / 2), (max-width: 1680px) 25vw, 426px") }}</div>
         <span>{{ $item.label }} {{ partial "home/arrow.html" "right" }}</span>
       </a>
     {{- else }}
