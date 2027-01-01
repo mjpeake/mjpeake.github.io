@@ -78,9 +78,10 @@ export function paletteIds(engine, dark) {
   return rotations[dark ? "dark" : "light"][engine].slice();
 }
 
-export function nextPalette(engine, dark, previous) {
+export function nextPalette(engine, dark, previous, random = Math.random) {
   const ids = paletteIds(engine, dark);
-  return ids[(ids.indexOf(previous) + 1) % ids.length];
+  const choices = ids.length > 1 ? ids.filter(id => id !== previous) : ids;
+  return choices[Math.floor(random() * choices.length)];
 }
 
 // WCAG relative luminance, used solely to rank unmodified authored swatches.

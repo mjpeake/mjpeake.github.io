@@ -22,9 +22,16 @@ test("Option B and dark restoration are exact for both native engines", () => {
   assert.equal(paletteIds("boids", false).includes("hot-oil"), false);
   assert.equal(paletteIds("tiles", true).includes("polar-glass"), true);
   assert.equal(paletteIds("tiles", false).includes("polar-glass"), false);
-  assert.equal(nextPalette("tiles", false, "riptide"), "solar-flare");
-  assert.equal(nextPalette("tiles", true, "riptide"), "molten-edge");
-  assert.equal(nextPalette("boids", false, "gold-edge"), "mono");
+  for (const engine of policy.engines) {
+    for (const dark of [false, true]) {
+      const ids = paletteIds(engine, dark);
+      for (const previous of [undefined, ...ids]) {
+        const choices = ids.filter(id => id !== previous);
+        assert.deepEqual(choices.map((_, i) =>
+          nextPalette(engine, dark, previous, () => (i + .5) / choices.length)), choices);
+      }
+    }
+  }
   assert.equal(tilesDensity(50, 1440, 900), 75);
   assert.equal(tilesDensity(50, 390, 844), 75);
   for (const [width, height] of [[1366, 768], [393, 700], [1920, 1080], [3440, 1440], [844, 320]]) {
@@ -36,7 +43,7 @@ test("Option B and dark restoration are exact for both native engines", () => {
   assert.deepEqual(paletteConfig("flow", "venom", true).colors, [...new Set(darkBoids.colors)]);
 });
 
-function harness(reduced = false) {
+function harness(reduced = false, random = null, dark = false) {
   let now = 0;
   let serial = 0;
   const timers = new Map();
@@ -83,7 +90,7 @@ function harness(reduced = false) {
   const frames = [];
   const document = {
     ...eventTarget(), baseURI: "https://example.test/", hidden: false,
-    documentElement: { dataset: { theme: "light" } }, activeElement: null,
+    documentElement: { dataset: { theme: dark ? "dark" : "light" } }, activeElement: null,
     getElementById: id => id === "stage6" ? stage : null,
     querySelector: selector => nodes.get(selector),
     createElement(tag) {
@@ -100,9 +107,18 @@ function harness(reduced = false) {
   const window = { ...eventTarget(), matchMedia: () => media };
   const source = fs.readFileSync(new URL("../assets/js/showcase.js", import.meta.url), "utf8");
   // Supply the already-imported production module in a deterministic DOM VM.
-  const testable = source.replace('await import(new URL("palettes.js?v=08591275", base).href)', "paletteModule");
+  const testable = source.replace('await import(new URL("palettes.js?v=92b39568", base).href)', "paletteModule");
+  // Drive earlier lifecycle tests with a deterministic traversal while still
+  // exercising the production random-selection function.
+  const paletteModule = { ...policy, nextPalette(engine, theme, previous) {
+    if (random) return nextPalette(engine, theme, previous, random);
+    const ids = paletteIds(engine, theme);
+    const wanted = ids[(ids.indexOf(previous) + 1) % ids.length];
+    const choices = ids.filter(id => id !== previous);
+    return nextPalette(engine, theme, previous, () => (choices.indexOf(wanted) + .5) / choices.length);
+  }};
   const context = {
-    document, window, URL, URLSearchParams, paletteModule: policy, console,
+    document, window, URL, URLSearchParams, paletteModule, console,
     location: { origin: "https://example.test" },
     performance: { now: () => now },
     setTimeout(callback, delay) { const id = ++serial; timers.set(id, { callback, due: now + delay }); return id; },
@@ -452,4 +468,42 @@ test("Flow-specific preparation and active-load deadlines allow 20 seconds witho
   other.advance(1);
   assert.equal(other.layer.children.includes(first.parent), false);
   assert.equal(other.subtitle.textContent, "Animation unavailable");
+});
+
+test("random opening and repeat visits are eligible and standby keeps its draw", () => {
+  for (const dark of [false, true]) {
+    let draws = 0;
+    const h = harness(false, () => ((++draws * .37) % 1), dark);
+    const first = h.params().get("palette");
+    assert.equal(first, paletteIds("tiles", dark)[2]);
+    const seen = new Map([["tiles", first]]);
+    h.ready();
+    for (let cycle = 0; cycle < 10; cycle++) {
+      h.next.emit("click");
+      const boids = h.params().get("palette");
+      assert.ok(paletteIds("boids", dark).includes(boids));
+      assert.notEqual(boids, seen.get("boids"));
+      seen.set("boids", boids);
+      h.ready();
+      h.advance(500);
+      const standby = h.latest();
+      const flow = h.params(standby).get("palette");
+      assert.ok(paletteIds("flow", dark).includes(flow));
+      assert.notEqual(flow, seen.get("flow"));
+      seen.set("flow", flow);
+      h.ready(standby);
+      const before = draws;
+      if (cycle % 2) h.advance(59500);
+      else h.next.emit("click");
+      assert.equal(draws, before);
+      assert.equal(h.title.textContent, "Flow Fields");
+      assert.equal(h.latest(), standby);
+      h.next.emit("click");
+      const tiles = h.params().get("palette");
+      assert.ok(paletteIds("tiles", dark).includes(tiles));
+      assert.notEqual(tiles, seen.get("tiles"));
+      seen.set("tiles", tiles);
+      h.ready();
+    }
+  }
 });

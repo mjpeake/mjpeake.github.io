@@ -14,7 +14,7 @@
   const base = new URL(stage.dataset.showcaseBase, document.baseURI);
   const {
     SHOWCASE_DURATION: duration, engines, projects, paletteIds, nextPalette, paletteConfig, sameStops,
-  } = await import(new URL("palettes.js?v=08591275", base).href);
+  } = await import(new URL("palettes.js?v=92b39568", base).href);
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const root = document.documentElement;
   let dark = root.dataset.theme === "dark";
@@ -196,7 +196,7 @@
     layers.append(scene.element);
     // Give the native frame an initial still, then start on readiness.
     const url = new URL(projects[engine].page, base);
-    if (engine === "tiles") url.searchParams.set("v", "065d8f0f");
+    if (engine === "tiles") url.searchParams.set("v", "445ba3ab");
     if (engine === "flow") url.searchParams.set("v", "1eb081f0");
     url.hash = new URLSearchParams({ token, dark: scene.dark ? "1" : "0", palette: config.id, paused: "1" });
     frame.src = url.href;
@@ -221,9 +221,8 @@
       cancelPreparation();
       return;
     }
-    const palette = paletteForNext("flow");
     if (prepared) {
-      if (prepared.dark === dark && prepared.config.id === palette) return;
+      if (prepared.dark === dark) return;
       cancelPreparation();
     }
     if (prepareTimer !== null) return;
@@ -274,7 +273,11 @@
   function switchAnimation() {
     const current = loading || active;
     const engine = engines[(engines.indexOf(current?.engine) + 1) % engines.length];
-    loadScene(engine, paletteForNext(engine));
+    // A warmed Flow scene already has its random palette. Reuse that draw
+    // instead of choosing again and throwing away the prepared canvas.
+    const palette = engine === "flow" && prepared?.dark === dark
+      ? prepared.config.id : paletteForNext(engine);
+    loadScene(engine, palette);
   }
 
   window.addEventListener("message", event => {
@@ -377,9 +380,8 @@
     }, { threshold: 0.05 }).observe(stage);
   }
 
-  // Preserve the approved Riptide opening, then Boids and Flow Fields. Each
-  // engine independently advances through its chosen light/dark palette set.
-  loadScene("tiles", "riptide");
+  // Preserve the engine order, with a fresh random palette for each visit.
+  loadScene("tiles", paletteForNext("tiles"));
 })().catch(error => {
   console.error("Could not initialise the homepage showcase", error);
   const subtitle = document.querySelector("#work-series");

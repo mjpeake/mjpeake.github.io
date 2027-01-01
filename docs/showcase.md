@@ -4,7 +4,7 @@ The Hugo homepage loads these three isolated, same-origin renderer frames throug
 `assets/js/showcase.js`. The existing site theme controller emits the
 `themechange` event. Only one renderer plays at a time; hidden or paused
 frames stop drawing. The controller's timer runs for 60 seconds of eligible
-visible time and uses independent palette rotations for each engine and theme. No
+visible time and chooses a random approved palette each time an engine appears, excluding its last palette in that theme. No
 design-study query options are present.
 
 ## Sources
@@ -33,8 +33,8 @@ design-study query options are present.
   grid to 12,000 cells and at least 7 CSS pixels per tile. This preserves
   the same native shape/noise/tempo but avoids overly dense wide or short
   viewports. Renderer, palette policy, player and HTML entry point use
-  content-derived version queries (renderer `3027c74a`, palette `08591275`,
-  player `652113cc`, entry `065d8f0f`) to avoid stale versions.
+  content-derived version queries (renderer `3027c74a`, palette `92b39568`,
+  player `89a44ac8`, entry `445ba3ab`) to avoid stale versions.
 - **Flow Fields:** `flow-engine.js` is the compiled native project renderer
   from [4ad6184](https://github.com/mjpeake/flowfields/commit/4ad61845cb3cd4896f66956dbd018e54e70f2d0e)
   on the isolated `showcase-continuous-trails` branch.
@@ -103,7 +103,7 @@ Run from the website repository root:
 node --test tests/showcase*.test.mjs
 ```
 
-This checks palette membership and exact colours, rotation order, 60-second
+This checks palette membership and exact colours, random palette membership, no immediate repeats, engine order, 60-second
 timer and progress, pause/resume, reduced motion, background-tab timing, rapid-switch frame retirement,
 theme restoration, same-origin readiness messages, and native Waving Tiles canvas geometry/colour equivalence across refresh rates and paused redraws. The responsive Hugo
 homepage additionally needs a browser run to verify its rendered visuals. The progress display updates at 10 Hz against the actual elapsed-time rotation clock, and the controller retains at most one outgoing still during a swap.
