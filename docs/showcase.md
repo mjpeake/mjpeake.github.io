@@ -112,3 +112,15 @@ Resize the Boids canvas natively, preserve existing positions and trail shapes,
 recalculate native density, and redraw paused artwork without advancing it.
 Theme changes retain the current slideshow remainder, and hovered titles or
 hidden pages suspend rotation until the visitor leaves or returns.
+
+### Static fallback
+
+The first paint uses an authentic seeded native Waving Tiles frame in the
+approved Riptide palette, at 3840×2160 landscape and 1440×2560 portrait.
+The exact vendored renderer emitted its native fillRect geometry at those
+resolutions (seed 8675309, initial timestamp 0); Cairo rasterized the
+fractional-axis-aligned rectangles against the original palette background.
+The originals are WebP quality 84, not enlarged gallery images. Hugo emits
+smaller responsive widths and the browser chooses based on viewport, DPR and
+orientation. Native artwork replaces the still only after readiness. The
+existing gallery artworks are not changed.

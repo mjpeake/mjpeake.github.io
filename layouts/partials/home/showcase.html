@@ -2,8 +2,12 @@
 <section class="home-hero" aria-label="Generative artwork showcase">
   <figure class="showcase">
     <div id="stage6" class="showcase-stage" data-showcase-base="{{ partial "home/native-base.html" . }}">
-      {{- $still := resources.Get "images/gallery/wavingtiles/wavingtiles-1.webp" }}
-      <img class="showcase-still" src="{{ $still.RelPermalink }}" alt="" width="{{ $still.Width }}" height="{{ $still.Height }}" fetchpriority="high" aria-hidden="true">
+      {{- $wide := resources.Get "images/showcase/riptide-wide.webp" }}
+      {{- $portrait := resources.Get "images/showcase/riptide-phone.webp" }}
+      <picture aria-hidden="true">
+        <source media="(orientation: portrait)" srcset="{{ ($portrait.Resize "480x webp q82").RelPermalink }} 480w, {{ ($portrait.Resize "768x webp q82").RelPermalink }} 768w, {{ ($portrait.Resize "1080x webp q82").RelPermalink }} 1080w, {{ $portrait.RelPermalink }} 1440w" sizes="100vw" width="{{ $portrait.Width }}" height="{{ $portrait.Height }}">
+        <img class="showcase-still" src="{{ ($wide.Resize "1440x webp q82").RelPermalink }}" srcset="{{ ($wide.Resize "960x webp q82").RelPermalink }} 960w, {{ ($wide.Resize "1440x webp q82").RelPermalink }} 1440w, {{ ($wide.Resize "1920x webp q82").RelPermalink }} 1920w, {{ ($wide.Resize "2560x webp q82").RelPermalink }} 2560w, {{ $wide.RelPermalink }} 3840w" sizes="100vw" alt="" width="{{ $wide.Width }}" height="{{ $wide.Height }}" fetchpriority="high">
+      </picture>
       <div class="artwork-layers" aria-hidden="true"></div>
       <div class="scene6-caption">
         <div class="showcase-meta">
