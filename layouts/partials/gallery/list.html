@@ -4,9 +4,9 @@
       {{- $image := . }}
       {{- $loading := "lazy" }}
       {{- if in (slice 0 4 8 12) $index }}{{ $loading = "eager" }}{{ end }}
-      <div class="image-container">
+      <div class="image-container" id="{{ path.BaseName $item.image }}">
         <a class="image-fullscreen-target" href="{{ $image.RelPermalink }}"
-          data-gallery-title="{{ $item.title }}" data-gallery-alt="{{ $item.alt }}"
+          data-gallery-id="{{ path.BaseName $item.image }}" data-gallery-title="{{ $item.title }}" data-gallery-alt="{{ $item.alt }}"
           data-gallery-type="{{ $item.type }}" aria-label="Open {{ $item.title }} — {{ $item.type }}">
           {{ partial "gallery/responsive-image.html" (dict "image" $image "alt" $item.alt "loading" $loading "priority" (eq $index 0) "sizes" "(max-width: 700px) calc((100vw - 52px) / 2), (max-width: 1000px) calc((100vw - 120px) / 3), (max-width: 1680px) calc((100vw - 132px) / 4), 387px") }}
         </a>

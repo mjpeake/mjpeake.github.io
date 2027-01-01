@@ -12,11 +12,17 @@
 
   let activeIndex = 0;
   let activeTrigger = null;
+  function updateFragment(fragment) {
+    const url = new URL(location.href);
+    url.hash = fragment;
+    history.replaceState(history.state, "", url);
+  }
 
   function setActiveImage(index) {
     activeIndex = (index + triggers.length) % triggers.length;
     const trigger = triggers[activeIndex];
     modalImg.parentElement.scrollTop = 0;
+    updateFragment(trigger.dataset.galleryId);
     modalImg.src = trigger.href;
     modalImg.alt = trigger.dataset.galleryAlt;
     caption.textContent = trigger.dataset.galleryType + " — " + trigger.dataset.galleryTitle + ". " + trigger.dataset.galleryAlt;
@@ -37,6 +43,8 @@
   modal.addEventListener("close", () => {
     document.documentElement.classList.remove("gallery-modal-open");
     modalImg.removeAttribute("src");
+    const current = triggers[activeIndex];
+    if (location.hash === "#" + current.dataset.galleryId) updateFragment("");
     activeTrigger?.focus();
     activeTrigger = null;
   });
@@ -47,6 +55,15 @@
       openModal(index, trigger);
     });
   });
+  function openFragment() {
+    const fragment = location.hash.slice(1);
+    const index = triggers.findIndex(trigger => trigger.dataset.galleryId === fragment);
+    if (index < 0) { if (modal.open) closeModal(); return; }
+    if (modal.open) setActiveImage(index);
+    else openModal(index, triggers[index]);
+  }
+  window.addEventListener("hashchange", openFragment);
+  openFragment();
   closeButton.addEventListener("click", closeModal);
   prevButton.addEventListener("click", () => setActiveImage(activeIndex - 1));
   nextButton.addEventListener("click", () => setActiveImage(activeIndex + 1));

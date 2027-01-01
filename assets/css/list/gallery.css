@@ -241,3 +241,7 @@
 }
 
 .image-fullscreen::backdrop { background: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+    .image-fullscreen-content { animation: none; }
+}
