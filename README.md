@@ -10,6 +10,7 @@ Use Hugo **0.141.0** (the version pinned in CI):
 hugo server
 hugo --gc --minify
 node --test tests/showcase*.test.mjs
+python3 tests/check-site.py public
 ```
 
 - `content/`: page and project content.
