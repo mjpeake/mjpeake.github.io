@@ -33,7 +33,7 @@
     setActiveImage(index);
     modal.showModal();
     document.documentElement.classList.add("gallery-modal-open");
-    closeButton.focus();
+    closeButton.focus({ preventScroll: true });
   }
 
   function closeModal() {
@@ -63,7 +63,10 @@
     else openModal(index, triggers[index]);
   }
   window.addEventListener("hashchange", openFragment);
-  openFragment();
+  // Fragment navigation can finish after a deferred script runs, replacing
+  // its initial focus. Open only once the browser has completed navigation.
+  if (document.readyState === "complete") requestAnimationFrame(openFragment);
+  else window.addEventListener("pageshow", () => requestAnimationFrame(openFragment), { once: true });
   closeButton.addEventListener("click", closeModal);
   prevButton.addEventListener("click", () => setActiveImage(activeIndex - 1));
   nextButton.addEventListener("click", () => setActiveImage(activeIndex + 1));
@@ -71,8 +74,14 @@
   modal.addEventListener("click", event => {
     if (event.target === modal) closeModal();
   });
-  modal.addEventListener("keydown", event => {
+  window.addEventListener("keydown", event => {
+    if (!modal.open) return;
     if (event.key === "Tab") {
+      if (!modal.contains(document.activeElement)) {
+        event.preventDefault();
+        (event.shiftKey ? nextButton : closeButton).focus();
+        return;
+      }
       const edge = event.shiftKey ? closeButton : nextButton;
       if (document.activeElement === edge) {
         event.preventDefault();
