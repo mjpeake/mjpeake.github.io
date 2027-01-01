@@ -6,6 +6,9 @@ html:has(.site-shell) {
 .site-shell {
     --home-gutter: max(48px, calc((100% - 1584px) / 2));
     --header-inset: 32px;
+    --header-top: 30px;
+    --header-height: 76px;
+    --header-pad-y: 12px;
     --gallery-band: #F0F0F0;
     --home-rule: #D0D0D0;
     --caption: rgb(250 250 250 / 89%);
@@ -22,8 +25,8 @@ html:has(.site-shell) {
     max-width: 1584px;
     box-sizing: border-box;
     margin: 0 auto;
-    height: 76px;
-    padding: 12px var(--header-inset);
+    height: var(--header-height);
+    padding: var(--header-pad-y) var(--header-inset);
     background: var(--bgcolor);
 }
 .site-shell .navbar { height: 100%; gap: 16px; }
@@ -46,8 +49,7 @@ html:has(.site-shell) {
 
 
 @media (max-width: 700px) {
-    .site-shell { --home-gutter: 22px; --header-inset: 10px; }
-    .site-shell > header { height: 64px; padding: 8px var(--header-inset); }
+    .site-shell { --home-gutter: 22px; --header-inset: 10px; --header-top: 14px; --header-height: 64px; --header-pad-y: 8px; }
     .site-shell .navbar { gap: 6px; grid-template-columns: minmax(0,1fr) auto 44px; }
     .site-shell .logo .logo-wordmark { width: 142px; max-width: 100%; }
     .site-shell .navmenu { gap: 9px; }
