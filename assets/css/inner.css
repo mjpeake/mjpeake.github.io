@@ -1,0 +1,42 @@
+/* Seamless navigation on content pages: no floating container. */
+.is-inner > header {
+    position: relative;
+    width: calc(100% - 2 * var(--home-gutter));
+    height: 84px;
+    margin: 0 auto;
+    padding: 6px 0;
+}
+.is-inner .navmenu-text[aria-current="page"] {
+    color: var(--textcolor);
+    border-bottom: 3px solid var(--border-color);
+}
+.is-inner > main {
+    display: block;
+    padding-top: 44px;
+}
+.inner-content {
+    width: calc(100% - 2 * var(--home-gutter));
+    max-width: 1584px;
+    margin: 0 auto;
+    padding-bottom: 48px;
+    box-sizing: border-box;
+}
+.inner-heading {
+    margin-bottom: 28px;
+}
+.inner-heading h1 {
+    margin: 0 0 10px;
+    font: 600 clamp(2rem, 4vw, 4.2rem)/1 var(--main-font);
+    letter-spacing: -.035em;
+}
+.inner-heading p {
+    margin: 0;
+    font: 400 1rem/1.6 var(--text-font);
+    color: var(--muted-text);
+}
+@media (max-width: 700px) {
+    .is-inner > header { height: 64px; padding: 0; }
+    .is-inner > main { padding-top: 24px; }
+    .inner-heading { margin-bottom: 18px; }
+    .inner-content { padding-bottom: 40px; }
+}

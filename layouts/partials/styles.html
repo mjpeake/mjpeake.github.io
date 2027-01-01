@@ -18,6 +18,10 @@
   {{- partial "asset/css.html" "css/ridgeline.css" }}
 
   {{- partial "asset/css.html" "css/responsive.css" }}
+  {{- partial "asset/css.html" "css/chrome.css" }}
+  {{- if not .IsHome }}
+    {{- partial "asset/css.html" "css/inner.css" }}
+  {{- end }}
   {{- if .IsHome }}
     {{- partial "asset/css.html" "css/home.css" }}
   {{- end }}

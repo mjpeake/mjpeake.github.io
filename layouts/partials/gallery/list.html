@@ -28,6 +28,8 @@
       <img
         src="{{ $item.image.RelPermalink }}"
         alt="{{ $imageAlt }}"
+        width="{{ $item.image.Width }}"
+        height="{{ $item.image.Height }}"
         loading="lazy"
         decoding="async">
     </button>
@@ -55,7 +57,6 @@
       <img id="image-fullscreen-content" class="image-fullscreen-content" alt="">
       <figcaption class="image-fullscreen-meta">
         <span id="image-fullscreen-caption" class="image-fullscreen-caption"></span>
-        <span id="image-fullscreen-counter" class="image-fullscreen-counter"></span>
       </figcaption>
     </figure>
 

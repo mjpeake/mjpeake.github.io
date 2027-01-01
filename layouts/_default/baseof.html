@@ -4,7 +4,7 @@
 {{ partial "head.html" . }}
 </head>
 
-<body{{ if .IsHome }} class="is-home"{{ end }}>
+<body class="site-shell{{ if .IsHome }} is-home{{ else }} is-inner{{ end }}">
   <header>
 {{ partial "header.html" . }}
   </header>

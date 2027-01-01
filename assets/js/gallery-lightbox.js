@@ -2,9 +2,8 @@
   var modal = document.getElementById("image-fullscreen");
   var modalImg = document.getElementById("image-fullscreen-content");
   var caption = document.getElementById("image-fullscreen-caption");
-  var counter = document.getElementById("image-fullscreen-counter");
 
-  if (!modal || !modalImg || !caption || !counter) {
+  if (!modal || !modalImg || !caption) {
     return;
   }
 
@@ -36,7 +35,6 @@
     modalImg.src = image.src;
     modalImg.alt = image.alt;
     caption.textContent = image.type + " - " + image.description;
-    counter.textContent = (activeIndex + 1) + " / " + triggers.length;
   }
 
   function openModal(index, trigger) {
