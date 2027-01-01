@@ -1,4 +1,8 @@
-/* Shared portfolio navigation and footer use the same content grid. */
+/* Shared portfolio navigation and footer use the same content grid.
+   Reserve a scrollbar gutter so short and long pages align when navigating. */
+html:has(.site-shell) {
+    scrollbar-gutter: stable;
+}
 .site-shell {
     --home-gutter: max(32px, calc((100% - 1584px) / 2));
     --gallery-band: #F0F0F0;
