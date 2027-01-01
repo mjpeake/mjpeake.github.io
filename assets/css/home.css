@@ -1,11 +1,12 @@
 /* The homepage is a full-window native showcase followed by three editorial spreads.
    Shared brand tokens live in ridgeline.css; other page layouts remain independent. */
-.is-home { display: block; }
+.is-home { display: block; --caption-inset: 20px; }
 .is-home > header {
     position: absolute;
     top: 30px;
-    left: var(--home-gutter);
-    right: var(--home-gutter);
+    left: calc(var(--home-gutter) - var(--header-inset));
+    right: calc(var(--home-gutter) - var(--header-inset));
+    max-width: calc(1584px + 2 * var(--header-inset));
 }
 .is-home main { overflow: visible; }
 .showcase { margin: 0; }
@@ -29,17 +30,17 @@
 .scene6-caption {
     position: absolute;
     z-index: 3;
-    left: var(--home-gutter);
+    left: calc(var(--home-gutter) - var(--caption-inset));
     bottom: 28px;
     display: grid;
     grid-template-columns: minmax(0, 1fr) 90px;
     align-items: center;
     gap: 14px;
     box-sizing: border-box;
-    width: 416px;
-    max-width: calc(100% - 2 * var(--home-gutter));
+    width: 436px;
+    max-width: calc(100% - 2 * var(--home-gutter) + var(--caption-inset));
     height: 96px;
-    padding: 14px 13px 14px 20px;
+    padding: 14px 13px 14px var(--caption-inset);
     background: var(--caption);
     backdrop-filter: blur(12px);
     border-radius: 4px;
@@ -103,9 +104,10 @@
     .home-spread-reverse > .home-artwork { order: 2; }
 }
 @media (max-width: 700px) {
+    .is-home { --caption-inset: 14px; }
     .is-home > header { top:14px; }
     .showcase-stage { min-height:400px; }
-    .scene6-caption { bottom:20px; width:min(364px,calc(100% - 2 * var(--home-gutter))); gap:6px; height:88px; padding:11px 8px 11px 15px; }
+    .scene6-caption { bottom:20px; width:min(364px,calc(100% - 2 * (var(--home-gutter) - var(--caption-inset)))); max-width:none; gap:6px; height:88px; padding:11px 8px 11px var(--caption-inset); }
     #work-title { font-size:1.4rem; min-height:29px; }
     #work-series { font-size:.77rem; min-height:17px; }
     .home-spread { padding:38px 0; }
